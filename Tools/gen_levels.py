@@ -989,7 +989,7 @@ def room_A1() -> Room:
     r.spawn_on("start", 8, 6, 1)
     r.bench_on(11, 6)
 
-    r.pickup_on("kern", "leier", 29, 14)
+    r.pickup_on("kern", "dreischlag", 29, 14)
     r.pickup_on("equipment", "mantel", 15, 10)
 
     # Ein Gegner im ersten Raum, unten in der Mulde. Mehr braucht es
@@ -1002,8 +1002,8 @@ def room_A1() -> Room:
 
     r.note_on(16, 6, "HIER SANG DIE WELT SICH SELBST. "
                      "JETZT HAELT SIE NUR NOCH DEN ATEM AN.")
-    r.note_on(46, 6, "DREI INSTRUMENTE LAGEN IM HAIN. "
-                     "NUR EINES WAR NOCH GESTIMMT.")
+    r.note_on(46, 6, "DREI KERNE LAGEN IM HAIN. "
+                     "NUR EINER SCHWANG NOCH.")
     return r
 
 
@@ -1066,7 +1066,7 @@ def room_A2() -> Room:
     r.shaft_door("D", 20, 4, "down", "A5", "N")
     r.spawn_on("D", 25, 14, 1)
 
-    r.pickup("kern", "trommel", 12, 21)
+    r.pickup("kern", "wucht", 12, 21)
     r.pickup("equipment", "cape", 20, 18)
 
     r.enemy_on("stilleschreiter", 40, 14, patrol=6)
@@ -1079,7 +1079,7 @@ def room_A2() -> Room:
 
     r.note_on(10, 14, "WER SICH WEIT OEFFNET, KLINGT NACH ALLEN SEITEN - "
                       "UND NICHTS DAVON KOMMT AN.")
-    r.note(20, 18, "DIE TROMMEL SCHLAEGT DEN GRUNDTON. "
+    r.note(20, 18, "DIE WUCHT SCHLAEGT NICHT AN, SIE SCHLAEGT DURCH. "
                    "WAS DEN GRUNDTON HAELT, HAELT DIE WELT.")
     r.note(50, 22, "OBEN LIEGT DIE KATHEDRALE. "
                    "OHNE FLUEGEL KOMMST DU NICHT HINAUF.")
@@ -1124,7 +1124,7 @@ def room_A3() -> Room:
     r.spawn_on("U", 11, 16, 1)
     r.spawn_on("T", 22, 16, 1)
 
-    r.pickup_on("kern", "floete", 30, 16)
+    r.pickup_on("kern", "splitter", 30, 16)
     r.pickup("ability", "fluegelschlag", 58, 12)
 
     r.enemy_on("gabelmaus", 18, 12, patrol=5)
@@ -1135,8 +1135,8 @@ def room_A3() -> Room:
     r.crystal_on(46, 10, 2)
     r.scatter_decor(31, 16)
 
-    r.note_on(10, 8, "DIE FLOETE TRAEGT DEN REINEN TON. "
-                     "SIE STICHT, WO DIE LEIER STREICHELT.")
+    r.note_on(10, 8, "DER SPLITTER TRAEGT DEN SCHMALSTEN RISS. "
+                     "ER STICHT, WO DER DREISCHLAG DRUECKT.")
     r.note(58, 12, "EIN FLUEGELSCHLAG BLIEB IN DER LUFT HAENGEN, "
                    "ALS DER VOGEL SCHON LANGE FORT WAR.")
     return r
@@ -1466,7 +1466,7 @@ def room_A9() -> Room:
     r.spawn_on("N", 9, 6, 1)
     r.bench_on(20, 6)
 
-    r.pickup_on("kern", "metronom", 5, 6)
+    r.pickup_on("kern", "takt", 5, 6)
 
     r.crystal_on(23, 6, 2)
     r.scatter_decor(8, 6)
@@ -2198,7 +2198,7 @@ def room_B2() -> Room:
     r.pickup("equipment", "enge_fassung", 41, 6)
     r.pickup("siegel", "stille", 6, 26)
     r.pickup("equipment", "pfeifenharnisch", 22, 19)
-    r.pickup("kern", "orgelpfeife", 46, 12)
+    r.pickup("kern", "strang", 46, 12)
 
     r.enemy("echoscherbe", 16, 22)
     r.enemy("echoscherbe", 33, 14)
@@ -2497,7 +2497,7 @@ def room_C1() -> Room:
 
     r.pickup("equipment", "schlagfassung", 48, 10)
     r.pickup("siegel", "hohlklang", 6, 11)
-    r.pickup("kern", "glocke", 34, 14)
+    r.pickup("kern", "nachbeben", 34, 14)
     r.pickup("siegel", "kreiselsiegel", 56, 14)
 
     r.enemy("echoscherbe", 26, 14)

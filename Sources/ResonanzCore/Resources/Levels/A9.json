@@ -67,7 +67,7 @@
  "pickups": [
   {
    "kind": "kern",
-   "id": "metronom",
+   "id": "takt",
    "x": 5,
    "y": 11
   }

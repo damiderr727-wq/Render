@@ -1253,26 +1253,26 @@ def fx_puls(art: str, tint) -> Canvas:
             for d in range(int(dick)):
                 c.blend(int(x) - d, int(y), (tint[0], tint[1], tint[2], deck))
 
-    if art == "stimmgabel":
+    if art == "puls":
         # Zwei Zinken: ein Doppelpuls, eng und sauber.
         c.ellipse(cx, cy - 1.5, 1.4, 1.1, hell)
         c.ellipse(cx, cy + 1.5, 1.4, 1.1, hell)
         bogen(cx - 3, 3.0, 150)
         bogen(cx - 6, 4.2, 80)
-    elif art == "leier":
+    elif art == "dreischlag":
         # Ein Schimmerkern mit drei feinen Fronten.
         c.ellipse(cx, cy, 1.8, 1.5, hell)
         c.ellipse(cx, cy, 0.9, 0.8, (255, 255, 255, 255))
         bogen(cx - 3, 2.6, 170)
         bogen(cx - 6, 3.6, 110)
         bogen(cx - 9, 4.6, 60)
-    elif art == "trommel":
+    elif art == "wucht":
         # Eine Druckkugel: fetter Ring, dunkler Kern, eine schwere Front.
         c.ellipse(cx - 1, cy, 3.4, 3.0, tint)
         c.ellipse(cx - 1, cy, 1.9, 1.6, mix(tint, P.INK, 0.55))
         c.ellipse(cx + 1, cy - 1, 1.0, 0.8, hell)
         bogen(cx - 6, 4.4, 130, 2.0)
-    elif art == "floete":
+    elif art == "splitter":
         # Ein Nadelstich: schmaler Pfeil, kaum Schweif.
         for i in range(7):
             t = i / 6
@@ -1282,19 +1282,19 @@ def fx_puls(art: str, tint) -> Canvas:
                 c.blend(cx + 2 - i, cy + 1, (tint[0], tint[1], tint[2], 120))
         c.set(cx + 3, cy, (255, 255, 255, 255))
         bogen(cx - 5, 2.2, 100)
-    elif art == "metronom":
+    elif art == "takt":
         # Der Takt: drei Schlaege in Reihe, gleich weit auseinander.
         for k, mx in enumerate((cx, cx - 4, cx - 8)):
             deck = 255 - k * 70
             c.ellipse(mx, cy, 1.3 - k * 0.15, 1.2 - k * 0.15,
                       (hell[0], hell[1], hell[2], deck) if k == 0 else
                       (tint[0], tint[1], tint[2], deck))
-    elif art == "glocke":
+    elif art == "nachbeben":
         # Ein weiter Hall: zwei grosse Fronten, fast kein Kern.
         c.ellipse(cx, cy, 1.2, 1.0, hell)
         bogen(cx - 2, 4.6, 150, 2.0)
         bogen(cx - 6, 5.6, 90, 2.0)
-    elif art == "orgelpfeife":
+    elif art == "strang":
         # Ein stehender Strahl: ein Stueck gerader Ton.
         for i in range(11):
             t = i / 10
@@ -1454,8 +1454,8 @@ def fx_mote(frame: int, tint) -> Canvas:
 SIGIL_TINTS = {
     "fluegelschlag": P.TRIM, "herzschlag": P.ROT,
     "klangschritt": P.BLOOM, "basston": P.GOLD,
-    "leier": P.GLOW, "trommel": P.GOLD, "floete": P.BLOOM,
-    "metronom": P.WARM, "glocke": P.GOLD, "orgelpfeife": P.TRIM,
+    "dreischlag": P.GLOW, "wucht": P.GOLD, "splitter": P.BLOOM,
+    "takt": P.WARM, "nachbeben": P.GOLD, "strang": P.TRIM,
 }
 
 
@@ -1655,23 +1655,23 @@ def fx_sigil(kind: str, frame: int) -> Canvas:
     elif kind == "klangschritt":
         for i in range(3):
             c.rect(cx - 6 + i * 5, cy - 5 + i * 3, 3, 7, tint)
-    elif kind == "leier":
+    elif kind == "dreischlag":
         # Rahmen mit Saiten
         c.rect(cx - 4, cy - 6, 1, 11, tint)
         c.rect(cx + 4, cy - 6, 1, 11, tint)
         c.rect(cx - 4, cy + 5, 9, 1, tint)
         for i in range(3):
             c.rect(cx - 2 + i * 2, cy - 4, 1, 9, mix(tint, P.WARM, 0.4))
-    elif kind == "trommel":
+    elif kind == "wucht":
         c.ellipse(cx, cy, 6, 4.6, mix(tint, P.INK, 0.45))
         c.ring(cx, cy, 5.4, 1.2, tint)
         c.rect(cx - 5, cy - 1, 11, 1, mix(tint, P.WARM, 0.5))
-    elif kind == "floete":
+    elif kind == "splitter":
         c.rect(cx - 7, cy - 1, 15, 2, mix(tint, P.STONE_HI, 0.3))
         for i in range(4):
             c.set(cx - 4 + i * 3, cy - 1, P.INK)
         c.set(cx + 7, cy - 1, mix(tint, P.WARM, 0.5))
-    elif kind == "metronom":
+    elif kind == "takt":
         # Ein Keil mit Arm.
         c.line(cx - 3, cy + 5, cx, cy - 5, tint)
         c.line(cx + 3, cy + 5, cx, cy - 5, tint)
@@ -1679,14 +1679,14 @@ def fx_sigil(kind: str, frame: int) -> Canvas:
         a = -math.pi / 2 + math.sin(frame) * 0.5
         c.line(cx, cy + 4, cx + math.cos(a) * 8, cy + 4 + math.sin(a) * 8,
                mix(tint, P.BONE, 0.4))
-    elif kind == "glocke":
+    elif kind == "nachbeben":
         for i in range(7):
             w = 1.6 + i * 0.7
             c.rect(int(cx - w), cy - 5 + i, int(w * 2) + 1, 1,
                    tint if i in (0, 6) else mix(tint, P.INK, 0.45))
         c.rect(cx - 6, cy + 2, 13, 1, tint)
         c.set(cx, cy + 4, mix(tint, P.BONE, 0.6))
-    elif kind == "orgelpfeife":
+    elif kind == "strang":
         c.rect(cx - 2, cy - 8, 5, 15, mix(tint, P.INK, 0.4))
         c.rect(cx - 2, cy - 8, 5, 1, tint)
         c.rect(cx - 2, cy + 6, 5, 1, tint)
@@ -1800,12 +1800,12 @@ def build() -> None:
     # Ein Puls je Kern. Vorher gab es nur fuenf Bilder fuer acht
     # Absender: Metronom, Glocke und Orgelpfeife schossen mit dem
     # Bild, das zufaellig im Knoten steckte - also mit der Leier.
-    for name, tint in (("stimmgabel", P.TRIM), ("leier", P.GLOW),
-                       ("trommel", P.GOLD), ("floete", P.BLOOM),
-                       ("metronom", P.GLOW), ("glocke", P.GOLD),
-                       ("orgelpfeife", P.BLOOM)):
-        fx.add(f"note_{name}", fx_puls(name, tint), pivot=(0.5, 0.5))
-    fx.add("note_dissonanz", fx_puls("dissonanz", P.ROT), pivot=(0.5, 0.5))
+    for name, tint in (("puls", P.TRIM), ("dreischlag", P.GLOW),
+                       ("wucht", P.GOLD), ("splitter", P.BLOOM),
+                       ("takt", P.GLOW), ("nachbeben", P.GOLD),
+                       ("strang", P.BLOOM)):
+        fx.add(f"stoss_{name}", fx_puls(name, tint), pivot=(0.5, 0.5))
+    fx.add("stoss_dissonanz", fx_puls("dissonanz", P.ROT), pivot=(0.5, 0.5))
     fx.add_sequence("feather", [fx_feather(f) for f in range(4)], pivot=(0.5, 0.5), fps=18)
     fx.add_sequence("heartbeat", [fx_heart(f) for f in range(4)], pivot=(0.5, 0.5), fps=18)
     fx.add_sequence("burst_glow", [fx_burst(f, P.GLOW) for f in range(5)], pivot=(0.5, 0.5), fps=24)

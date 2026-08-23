@@ -127,7 +127,7 @@
  "pickups": [
   {
    "kind": "kern",
-   "id": "trommel",
+   "id": "wucht",
    "x": 12,
    "y": 21
   },
@@ -250,7 +250,7 @@
   {
    "x": 20,
    "y": 18,
-   "text": "DIE TROMMEL SCHLAEGT DEN GRUNDTON. WAS DEN GRUNDTON HAELT, HAELT DIE WELT."
+   "text": "DIE WUCHT SCHLAEGT NICHT AN, SIE SCHLAEGT DURCH. WAS DEN GRUNDTON HAELT, HAELT DIE WELT."
   },
   {
    "x": 50,

@@ -98,7 +98,7 @@ public struct Projectile: Sendable {
                                      lifetime: profile.lifetime,
                                      gravity: profile.gravity,
                                      owner: .player,
-                                     kind: "note_\(kern.rawValue)"))
+                                     kind: "stoss_\(kern.rawValue)"))
         }
         return result
     }
@@ -117,6 +117,6 @@ public struct Projectile: Sendable {
                    lifetime: 4.0,
                    gravity: 0,
                    owner: .enemy,
-                   kind: "note_dissonanz")
+                   kind: "stoss_dissonanz")
     }
 }

@@ -72,8 +72,8 @@ public struct Progression: Codable, Sendable, Equatable {
     public var gebrochen: Bool
 
     public init(abilities: Set<Ability> = [],
-                kerne: Set<Kern> = [.stimmgabel],
-                kernWorn: Kern = .stimmgabel,
+                kerne: Set<Kern> = [.puls],
+                kernWorn: Kern = .puls,
                 crystals: Int = 5,
                 maxResonance: Double = 100,
                 readLore: Set<String> = [],
@@ -208,7 +208,7 @@ public struct SaveState: Codable, Sendable, Equatable {
     public init(roomID: String = "A1",
                 spawnName: String = "start",
                 progression: Progression = Progression(),
-                kern: Kern = .leier,
+                kern: Kern = .dreischlag,
                 brokenWalls: [String: [Int]] = [:],
                 collected: Set<String> = [],
                 erlegt: [String: Int] = [:],
@@ -243,7 +243,7 @@ public struct SaveState: Codable, Sendable, Equatable {
         spawnName = try c.decodeIfPresent(String.self, forKey: .spawnName) ?? "start"
         progression = try c.decodeIfPresent(Progression.self, forKey: .progression)
             ?? Progression()
-        kern = try c.decodeIfPresent(Kern.self, forKey: .kern) ?? .leier
+        kern = try c.decodeIfPresent(Kern.self, forKey: .kern) ?? .dreischlag
         brokenWalls = try c.decodeIfPresent([String: [Int]].self, forKey: .brokenWalls) ?? [:]
         collected = try c.decodeIfPresent(Set<String>.self, forKey: .collected) ?? []
         erlegt = try c.decodeIfPresent([String: Int].self, forKey: .erlegt) ?? [:]

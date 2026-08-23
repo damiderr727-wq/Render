@@ -120,7 +120,7 @@
  "pickups": [
   {
    "kind": "kern",
-   "id": "floete",
+   "id": "splitter",
    "x": 30,
    "y": 23
   },
@@ -239,7 +239,7 @@
   {
    "x": 10,
    "y": 8,
-   "text": "DIE FLOETE TRAEGT DEN REINEN TON. SIE STICHT, WO DIE LEIER STREICHELT."
+   "text": "DER SPLITTER TRAEGT DEN SCHMALSTEN RISS. ER STICHT, WO DER DREISCHLAG DRUECKT."
   },
   {
    "x": 58,

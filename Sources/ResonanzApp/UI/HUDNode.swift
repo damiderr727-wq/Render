@@ -226,7 +226,7 @@ public final class HUDNode: SKNode {
         } else if sim.player.kern.rawValue != lastKern {
             lastKern = sim.player.kern.rawValue
             kernLabel.alpha = 0
-            if let info = AtlasStore.shared.frame("note_\(lastKern)") {
+            if let info = AtlasStore.shared.frame("stoss_\(lastKern)") {
                 kernIcon.texture = info.texture
                 kernIcon.size = info.size
                 kernIcon.alpha = 1

@@ -24,8 +24,8 @@ final class SimulationTests: XCTestCase {
         let sim = try neuesSpiel()
         XCTAssertEqual(sim.room.id, "A1")
         XCTAssertEqual(sim.player.health, sim.player.maxHealth)
-        XCTAssertTrue(sim.save.progression.has(.stimmgabel), "Die Stimmgabel steckt von Anfang an in ihr")
-        XCTAssertFalse(sim.save.progression.has(.trommel))
+        XCTAssertTrue(sim.save.progression.has(.puls), "Die Stimmgabel steckt von Anfang an in ihr")
+        XCTAssertFalse(sim.save.progression.has(.wucht))
         XCTAssertTrue(sim.save.progression.abilities.isEmpty)
     }
 
@@ -60,7 +60,7 @@ final class SimulationTests: XCTestCase {
 
         XCTAssertLessThan(sim.player.resonance, vorher, "Fernkampf muss Resonanz kosten")
         XCTAssertTrue(events.contains { if case .fireProjectiles = $0 { return true }; return false })
-        XCTAssertEqual(sim.projectiles.count, Tuning.ranged(.leier).count,
+        XCTAssertEqual(sim.projectiles.count, Tuning.ranged(.dreischlag).count,
                        "Die Leier schickt einen Dreiklang los")
         XCTAssertTrue(sim.projectiles.allSatisfy { $0.owner == .player })
 

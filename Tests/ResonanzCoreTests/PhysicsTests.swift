@@ -30,7 +30,7 @@ final class PhysicsTests: XCTestCase {
                             abilities: Set<Ability> = []) -> Player {
         let progression = Progression(abilities: abilities)
         let player = Player(position: Vec2.tiles(tile.x, tile.y),
-                            progression: progression, kern: .leier)
+                            progression: progression, kern: .dreischlag)
         player.placeAt(Vec2.tiles(tile.x, tile.y), facing: 1)
         return player
     }

@@ -87,7 +87,7 @@
  "pickups": [
   {
    "kind": "kern",
-   "id": "leier",
+   "id": "dreischlag",
    "x": 29,
    "y": 23
   },
@@ -202,7 +202,7 @@
   {
    "x": 46,
    "y": 14,
-   "text": "DREI INSTRUMENTE LAGEN IM HAIN. NUR EINES WAR NOCH GESTIMMT."
+   "text": "DREI KERNE LAGEN IM HAIN. NUR EINER SCHWANG NOCH."
   }
  ],
  "npcs": []

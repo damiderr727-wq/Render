@@ -276,17 +276,17 @@ def _profile(t: float, instrument: str) -> float:
     Hals, Kopf - bleibt derselbe, denn er ist ihre Gestalt und nicht ihr
     Werkzeug.
     """
-    if instrument == "trommel":
+    if instrument == "wucht":
         a, schub = 11.4, -0.05     # schwer, Brust sitzt tiefer
-    elif instrument == "floete":
+    elif instrument == "splitter":
         a, schub = 7.6, 0.05       # schmal und hoch
-    elif instrument == "leier":
+    elif instrument == "dreischlag":
         a, schub = 9.2, 0.0
-    elif instrument == "glocke":
+    elif instrument == "nachbeben":
         a, schub = 10.8, -0.06
-    elif instrument == "orgelpfeife":
+    elif instrument == "strang":
         a, schub = 7.2, 0.06
-    elif instrument == "metronom":
+    elif instrument == "takt":
         a, schub = 8.4, 0.02
     else:
         a, schub = 8.8, 0.0        # Stimmgabel
@@ -973,9 +973,9 @@ def _draw_kern(c: Canvas, *, kern: str, cx: int, base: float, height: float,
     scherbe_hi = mix(P.BONE, (255, 255, 255, 255), 0.35)
     schatten = mix(P.CLOAK, P.INK, 0.5)
     bruch = mix(P.BONE_LO, mid, 0.55)
-    licht = {"stimmgabel": P.AMBER, "leier": P.TRIM, "trommel": P.GOLD,
-             "floete": P.BLOOM, "metronom": P.WARM, "glocke": P.GOLD,
-             "orgelpfeife": P.TRIM}.get(kern, P.AMBER)
+    licht = {"puls": P.AMBER, "dreischlag": P.TRIM, "wucht": P.GOLD,
+             "splitter": P.BLOOM, "takt": P.WARM, "nachbeben": P.GOLD,
+             "strang": P.TRIM}.get(kern, P.AMBER)
     p = 0.5 + 0.5 * math.sin(phase * 1.8)
 
     def strahl(x: float, y: float, a: int) -> None:
@@ -994,7 +994,7 @@ def _draw_kern(c: Canvas, *, kern: str, cx: int, base: float, height: float,
             c.blend(xi, yi, (schatten[0], schatten[1], schatten[2], 190))
 
     # --- Die Scherbe ------------------------------------------------------
-    if kern == "stimmgabel":
+    if kern == "puls":
         # Zwei Zinken, einer abgebrochen, quer zur Koerperachse.
         a = -1.16 + lean * 0.03
         ax, ay = math.cos(a), math.sin(a)
@@ -1018,7 +1018,7 @@ def _draw_kern(c: Canvas, *, kern: str, cx: int, base: float, height: float,
             strahl(fx + ax * i + nx * 0.6, fy + ay * i + ny * 0.6,
                    int(150 * (1 - v) * (0.5 + 0.5 * p)))
 
-    elif kern == "leier":
+    elif kern == "dreischlag":
         # Ein Arm mit drei Saiten, am unteren Ende abgerissen.
         bogen = int(9 * S)
         for i in range(bogen):
@@ -1035,7 +1035,7 @@ def _draw_kern(c: Canvas, *, kern: str, cx: int, base: float, height: float,
                 aus = math.sin(phase * 3 + k * 2.1 + v * 6) * (1 - abs(v - 0.5) * 2) * 1.6
                 strahl(sx + aus, fy - 2 - i, int(210 * (1 - v * 0.5)))
 
-    elif kern == "trommel":
+    elif kern == "wucht":
         # Ein Stueck Reifen, quer durch sie hindurch. Kein ganzer Ring.
         for i in range(-int(5 * S), int(5 * S) + 1):
             dy = int(abs(i) ** 1.7 / (5 * S) ** 1.7 * 3 * S)
@@ -1051,7 +1051,7 @@ def _draw_kern(c: Canvas, *, kern: str, cx: int, base: float, height: float,
                 strahl(fx + math.cos(a) * r * 1.5, fy - 2 * S + math.sin(a) * r * 0.55,
                        int(120 * (1 - k / 3) * (1 - p * 0.4)))
 
-    elif kern == "floete":
+    elif kern == "splitter":
         # Ein Rohrstueck mit zwei Loechern, schraeg abgebrochen.
         laenge = int(9 * S)
         for i in range(laenge):
@@ -1070,7 +1070,7 @@ def _draw_kern(c: Canvas, *, kern: str, cx: int, base: float, height: float,
             if (i + int(phase * 6)) % 3:
                 strahl(fx + laenge * 0.16, fy - 2 - laenge - i, int(200 * (1 - v)))
 
-    elif kern == "metronom":
+    elif kern == "takt":
         # Kein Kasten, kein Gehaeuse: nur der Arm mit dem Gewicht, der in
         # ihr steckt. Der Kasten ist das, was fehlt.
         a = -math.pi / 2 + math.sin(phase * 2.2) * 0.60
@@ -1091,7 +1091,7 @@ def _draw_kern(c: Canvas, *, kern: str, cx: int, base: float, height: float,
                 strahl(fx + math.cos(aa) * i, fy - 1 + math.sin(aa) * i,
                        int(90 * max(0.0, naehe) ** 2))
 
-    elif kern == "glocke":
+    elif kern == "nachbeben":
         # Nur der Rand einer Glocke - ein Bogen, mehr nicht. Der Kloeppel
         # haengt frei darunter und schwingt nach.
         for i in range(-int(5 * S), int(5 * S) + 1):
@@ -1114,7 +1114,7 @@ def _draw_kern(c: Canvas, *, kern: str, cx: int, base: float, height: float,
                 a = i / 26 * math.tau
                 strahl(fx + math.cos(a) * r, fy - 4 * S + math.sin(a) * r * 0.82, a0)
 
-    elif kern == "orgelpfeife":
+    elif kern == "strang":
         # Das Mundstueck einer Pfeife, kurz abgebrochen. Die Pfeife selbst
         # ist nicht mehr da - sie steht als Luftsaeule darueber.
         fuss = int(5 * S)
@@ -1479,7 +1479,7 @@ def _flaum(c: Canvas, *, cx: int, base: float, height: float, phase: float,
 
 def draw_heroine(
     *,
-    instrument: str | None = "leier",
+    instrument: str | None = "dreischlag",
     garment: str = "mantel",
     sway: float = 0.0,        # Nachschwingen des Stoffs
 
@@ -1539,8 +1539,8 @@ def draw_heroine(
     cx = HERO_W // 2 + rand
     base = GROUND + rand - settle
 
-    kind = instrument or "leier"
-    height = (BODY_H + (BODY_H * 0.10 if kind == "floete" else 0.0)) * stretch - settle * 0.6
+    kind = instrument or "dreischlag"
+    height = (BODY_H + (BODY_H * 0.10 if kind == "splitter" else 0.0)) * stretch - settle * 0.6
     top_y = base - height
 
     # Ihre Flamme ist gruen. Ein frueherer Kern war aus P.BONE
@@ -1821,7 +1821,7 @@ def draw_instrument(c: Canvas, kind: str, hx: int, hy: int, glow: float) -> None
     Das Instrument bleibt eine Andeutung. Es darf die Silhouette der Maske
     nicht schlagen - man soll die Figur erkennen, nicht ihr Werkzeug.
     """
-    if kind == "leier":
+    if kind == "dreischlag":
         c.rect(hx, hy - 3, 1, 6, P.BONE_SH)
         c.rect(hx + 3, hy - 3, 1, 6, P.BONE_SH)
         c.rect(hx, hy + 2, 4, 1, P.BONE_LO)
@@ -1830,7 +1830,7 @@ def draw_instrument(c: Canvas, kind: str, hx: int, hy: int, glow: float) -> None
         for i in range(2):
             c.rect(hx + 1 + i, hy - 2, 1, 4, mix(P.AMBER, P.BONE_LO, 0.55))
         c.glow(hx + 2, hy, 5, (P.AMBER[0], P.AMBER[1], P.AMBER[2], int(52 * glow)))
-    elif kind == "trommel":
+    elif kind == "wucht":
         c.ellipse(hx + 1, hy, 3.2, 2.8, P.BONE_LO)
         c.ellipse(hx + 1, hy - 0.5, 2.6, 2.2, P.BONE_SH)
         c.set(hx, hy - 1, P.BONE)
@@ -1856,8 +1856,8 @@ def draw_instrument(c: Canvas, kind: str, hx: int, hy: int, glow: float) -> None
 # Ein eigener Satz Bilder pro Stufe waere das Dreifache eines ohnehin
 # grossen Blattes gewesen. So kostet es nichts.
 AUFLOESUNG_JE_KERN = {
-    "stimmgabel": 0.00, "leier": 0.08, "trommel": 0.18, "floete": 0.30,
-    "metronom": 0.42, "glocke": 0.56, "orgelpfeife": 0.72, "bruch": 1.00,
+    "puls": 0.00, "dreischlag": 0.08, "wucht": 0.18, "splitter": 0.30,
+    "takt": 0.42, "nachbeben": 0.56, "strang": 0.72, "bruch": 1.00,
 }
 
 
@@ -3189,9 +3189,9 @@ def draw_glockengeist(phase: float, schlag: float = 0.0) -> Canvas:
     cx, base = 17, 39
     schwing = math.sin(phase) * 1.2 + schlag * 3.4
 
-    glocke = mix(P.CLOAK, P.BLOOM, 0.34)
-    glocke_hi = mix(glocke, P.GOLD, 0.40)
-    glocke_lo = shade(glocke, -0.44)
+    kessel = mix(P.CLOAK, P.BLOOM, 0.34)
+    kessel_hi = mix(kessel, P.GOLD, 0.40)
+    kessel_lo = shade(kessel, -0.44)
     klang = mix(P.GOLD, P.BONE, 0.35)
 
     # Der Koerper: oben schmal, unten weit ausladend - eine Glockenkurve,
@@ -3206,26 +3206,26 @@ def draw_glockengeist(phase: float, schlag: float = 0.0) -> Canvas:
         for dx in range(-int(w), int(w) + 1):
             q = dx / max(0.8, w)
             if q > 0.50:
-                col = glocke_lo
+                col = kessel_lo
             elif q < -0.40:
-                col = mix(glocke_hi, glocke, 0.45)
+                col = mix(kessel_hi, kessel, 0.45)
             else:
-                col = glocke
-            c.set(int(x) + dx, y, mix(col, glocke_lo, t * 0.30))
+                col = kessel
+            c.set(int(x) + dx, y, mix(col, kessel_lo, t * 0.30))
 
     # Der Rand unten: eine harte, helle Kante. Ohne sie ist es ein Sack.
     randbreite = 3.2 + 10.5
     for dx in range(-int(randbreite), int(randbreite) + 1):
         x = int(cx + schwing) + dx
-        c.set(x, base - 1, glocke_hi)
-        c.set(x, base, glocke_lo)
+        c.set(x, base - 1, kessel_hi)
+        c.set(x, base, kessel_lo)
 
     # Die Krone: drei Buegel oben, an denen sie einmal hing.
     for k in (-1, 0, 1):
         bx = cx + k * 3
         for i in range(4):
             c.set(int(bx + k * i * 0.4), base - hoehe - 1 - i,
-                  glocke_hi if i < 2 else klang)
+                  kessel_hi if i < 2 else klang)
 
     # Der Kloeppel haengt im Hohlraum und schwingt gegenlaeufig zur
     # Schuerze - das ist der ganze Witz: er holt aus, waehrend sie
@@ -3236,7 +3236,7 @@ def draw_glockengeist(phase: float, schlag: float = 0.0) -> Canvas:
     c.ellipse(kx, base - 5, 2.6, 2.6, klang)
     c.ellipse(kx - 0.6, base - 5.6, 1.6, 1.6, mix(klang, P.BONE, 0.5))
 
-    _kante_licht(c.roh, glocke_hi, glocke_lo, warm=0.55)
+    _kante_licht(c.roh, kessel_hi, kessel_lo, warm=0.55)
 
     # Das Gesicht sitzt oben in der Krone, nicht im Koerper: der Koerper
     # ist die Glocke, und in eine Glocke schaut man nicht hinein.
@@ -3639,8 +3639,8 @@ def build() -> None:
     # manchen Geraeten der Spass auf.
     atlas = Atlas("characters", padding=1, max_width=2048)
 
-    for instrument in ("stimmgabel", "leier", "trommel", "floete",
-                       "metronom", "glocke", "orgelpfeife"):
+    for instrument in ("puls", "dreischlag", "wucht", "splitter",
+                       "takt", "nachbeben", "strang"):
         for garment in GARMENTS:
             if garment == "bruch":
                 continue        # der Bruch kennt keinen heilen Kern mehr

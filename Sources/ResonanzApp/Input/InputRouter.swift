@@ -155,9 +155,9 @@ public final class InputRouter {
 
     private func handleCharacter(_ characters: String?) {
         switch characters {
-        case "1": pendingKern = .leier
-        case "2": pendingKern = .trommel
-        case "3": pendingKern = .floete
+        case "1": pendingKern = .dreischlag
+        case "2": pendingKern = .wucht
+        case "3": pendingKern = .splitter
         // Das Bestiarium - jederzeit, nicht nur an der Bank.
         case "b": pendingBestiarium = true
         case "q": pendingCycle = -1

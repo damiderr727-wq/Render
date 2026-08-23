@@ -847,6 +847,60 @@
    "x": 349,
    "y": 210
   },
+  "sigil_dreischlag_0": {
+   "fps": 8,
+   "h": 28,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "w": 28,
+   "x": 378,
+   "y": 36
+  },
+  "sigil_dreischlag_1": {
+   "fps": 8,
+   "h": 28,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "w": 28,
+   "x": 407,
+   "y": 36
+  },
+  "sigil_dreischlag_2": {
+   "fps": 8,
+   "h": 28,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "w": 28,
+   "x": 436,
+   "y": 36
+  },
+  "sigil_dreischlag_3": {
+   "fps": 8,
+   "h": 28,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "w": 28,
+   "x": 465,
+   "y": 36
+  },
+  "sigil_dreischlag_4": {
+   "fps": 8,
+   "h": 28,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "w": 28,
+   "x": 1,
+   "y": 65
+  },
+  "sigil_dreischlag_5": {
+   "fps": 8,
+   "h": 28,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "w": 28,
+   "x": 30,
+   "y": 65
+  },
   "sigil_enge_fassung_0": {
    "fps": 8,
    "h": 28,
@@ -1009,60 +1063,6 @@
    "x": 1,
    "y": 384
   },
-  "sigil_floete_0": {
-   "fps": 8,
-   "h": 28,
-   "pivotX": 0.5,
-   "pivotY": 0.5,
-   "w": 28,
-   "x": 233,
-   "y": 65
-  },
-  "sigil_floete_1": {
-   "fps": 8,
-   "h": 28,
-   "pivotX": 0.5,
-   "pivotY": 0.5,
-   "w": 28,
-   "x": 262,
-   "y": 65
-  },
-  "sigil_floete_2": {
-   "fps": 8,
-   "h": 28,
-   "pivotX": 0.5,
-   "pivotY": 0.5,
-   "w": 28,
-   "x": 291,
-   "y": 65
-  },
-  "sigil_floete_3": {
-   "fps": 8,
-   "h": 28,
-   "pivotX": 0.5,
-   "pivotY": 0.5,
-   "w": 28,
-   "x": 320,
-   "y": 65
-  },
-  "sigil_floete_4": {
-   "fps": 8,
-   "h": 28,
-   "pivotX": 0.5,
-   "pivotY": 0.5,
-   "w": 28,
-   "x": 349,
-   "y": 65
-  },
-  "sigil_floete_5": {
-   "fps": 8,
-   "h": 28,
-   "pivotX": 0.5,
-   "pivotY": 0.5,
-   "w": 28,
-   "x": 378,
-   "y": 65
-  },
   "sigil_fluegelschlag_0": {
    "fps": 8,
    "h": 28,
@@ -1170,60 +1170,6 @@
    "w": 28,
    "x": 204,
    "y": 413
-  },
-  "sigil_glocke_0": {
-   "fps": 8,
-   "h": 28,
-   "pivotX": 0.5,
-   "pivotY": 0.5,
-   "w": 28,
-   "x": 88,
-   "y": 94
-  },
-  "sigil_glocke_1": {
-   "fps": 8,
-   "h": 28,
-   "pivotX": 0.5,
-   "pivotY": 0.5,
-   "w": 28,
-   "x": 117,
-   "y": 94
-  },
-  "sigil_glocke_2": {
-   "fps": 8,
-   "h": 28,
-   "pivotX": 0.5,
-   "pivotY": 0.5,
-   "w": 28,
-   "x": 146,
-   "y": 94
-  },
-  "sigil_glocke_3": {
-   "fps": 8,
-   "h": 28,
-   "pivotX": 0.5,
-   "pivotY": 0.5,
-   "w": 28,
-   "x": 175,
-   "y": 94
-  },
-  "sigil_glocke_4": {
-   "fps": 8,
-   "h": 28,
-   "pivotX": 0.5,
-   "pivotY": 0.5,
-   "w": 28,
-   "x": 204,
-   "y": 94
-  },
-  "sigil_glocke_5": {
-   "fps": 8,
-   "h": 28,
-   "pivotX": 0.5,
-   "pivotY": 0.5,
-   "w": 28,
-   "x": 233,
-   "y": 94
   },
   "sigil_glockenmund_0": {
    "fps": 8,
@@ -1765,60 +1711,6 @@
    "x": 320,
    "y": 355
   },
-  "sigil_leier_0": {
-   "fps": 8,
-   "h": 28,
-   "pivotX": 0.5,
-   "pivotY": 0.5,
-   "w": 28,
-   "x": 378,
-   "y": 36
-  },
-  "sigil_leier_1": {
-   "fps": 8,
-   "h": 28,
-   "pivotX": 0.5,
-   "pivotY": 0.5,
-   "w": 28,
-   "x": 407,
-   "y": 36
-  },
-  "sigil_leier_2": {
-   "fps": 8,
-   "h": 28,
-   "pivotX": 0.5,
-   "pivotY": 0.5,
-   "w": 28,
-   "x": 436,
-   "y": 36
-  },
-  "sigil_leier_3": {
-   "fps": 8,
-   "h": 28,
-   "pivotX": 0.5,
-   "pivotY": 0.5,
-   "w": 28,
-   "x": 465,
-   "y": 36
-  },
-  "sigil_leier_4": {
-   "fps": 8,
-   "h": 28,
-   "pivotX": 0.5,
-   "pivotY": 0.5,
-   "w": 28,
-   "x": 1,
-   "y": 65
-  },
-  "sigil_leier_5": {
-   "fps": 8,
-   "h": 28,
-   "pivotX": 0.5,
-   "pivotY": 0.5,
-   "w": 28,
-   "x": 30,
-   "y": 65
-  },
   "sigil_mantel_0": {
    "fps": 8,
    "h": 28,
@@ -1873,60 +1765,6 @@
    "x": 146,
    "y": 355
   },
-  "sigil_metronom_0": {
-   "fps": 8,
-   "h": 28,
-   "pivotX": 0.5,
-   "pivotY": 0.5,
-   "w": 28,
-   "x": 407,
-   "y": 65
-  },
-  "sigil_metronom_1": {
-   "fps": 8,
-   "h": 28,
-   "pivotX": 0.5,
-   "pivotY": 0.5,
-   "w": 28,
-   "x": 436,
-   "y": 65
-  },
-  "sigil_metronom_2": {
-   "fps": 8,
-   "h": 28,
-   "pivotX": 0.5,
-   "pivotY": 0.5,
-   "w": 28,
-   "x": 465,
-   "y": 65
-  },
-  "sigil_metronom_3": {
-   "fps": 8,
-   "h": 28,
-   "pivotX": 0.5,
-   "pivotY": 0.5,
-   "w": 28,
-   "x": 1,
-   "y": 94
-  },
-  "sigil_metronom_4": {
-   "fps": 8,
-   "h": 28,
-   "pivotX": 0.5,
-   "pivotY": 0.5,
-   "w": 28,
-   "x": 30,
-   "y": 94
-  },
-  "sigil_metronom_5": {
-   "fps": 8,
-   "h": 28,
-   "pivotX": 0.5,
-   "pivotY": 0.5,
-   "w": 28,
-   "x": 59,
-   "y": 94
-  },
   "sigil_muenzsiegel_0": {
    "fps": 8,
    "h": 28,
@@ -1980,6 +1818,60 @@
    "w": 28,
    "x": 465,
    "y": 326
+  },
+  "sigil_nachbeben_0": {
+   "fps": 8,
+   "h": 28,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "w": 28,
+   "x": 88,
+   "y": 94
+  },
+  "sigil_nachbeben_1": {
+   "fps": 8,
+   "h": 28,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "w": 28,
+   "x": 117,
+   "y": 94
+  },
+  "sigil_nachbeben_2": {
+   "fps": 8,
+   "h": 28,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "w": 28,
+   "x": 146,
+   "y": 94
+  },
+  "sigil_nachbeben_3": {
+   "fps": 8,
+   "h": 28,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "w": 28,
+   "x": 175,
+   "y": 94
+  },
+  "sigil_nachbeben_4": {
+   "fps": 8,
+   "h": 28,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "w": 28,
+   "x": 204,
+   "y": 94
+  },
+  "sigil_nachbeben_5": {
+   "fps": 8,
+   "h": 28,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "w": 28,
+   "x": 233,
+   "y": 94
   },
   "sigil_nachhall_0": {
    "fps": 8,
@@ -2142,60 +2034,6 @@
    "w": 28,
    "x": 349,
    "y": 384
-  },
-  "sigil_orgelpfeife_0": {
-   "fps": 8,
-   "h": 28,
-   "pivotX": 0.5,
-   "pivotY": 0.5,
-   "w": 28,
-   "x": 262,
-   "y": 94
-  },
-  "sigil_orgelpfeife_1": {
-   "fps": 8,
-   "h": 28,
-   "pivotX": 0.5,
-   "pivotY": 0.5,
-   "w": 28,
-   "x": 291,
-   "y": 94
-  },
-  "sigil_orgelpfeife_2": {
-   "fps": 8,
-   "h": 28,
-   "pivotX": 0.5,
-   "pivotY": 0.5,
-   "w": 28,
-   "x": 320,
-   "y": 94
-  },
-  "sigil_orgelpfeife_3": {
-   "fps": 8,
-   "h": 28,
-   "pivotX": 0.5,
-   "pivotY": 0.5,
-   "w": 28,
-   "x": 349,
-   "y": 94
-  },
-  "sigil_orgelpfeife_4": {
-   "fps": 8,
-   "h": 28,
-   "pivotX": 0.5,
-   "pivotY": 0.5,
-   "w": 28,
-   "x": 378,
-   "y": 94
-  },
-  "sigil_orgelpfeife_5": {
-   "fps": 8,
-   "h": 28,
-   "pivotX": 0.5,
-   "pivotY": 0.5,
-   "w": 28,
-   "x": 407,
-   "y": 94
   },
   "sigil_pilgerstab_0": {
    "fps": 8,
@@ -2413,6 +2251,60 @@
    "x": 436,
    "y": 297
   },
+  "sigil_splitter_0": {
+   "fps": 8,
+   "h": 28,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "w": 28,
+   "x": 233,
+   "y": 65
+  },
+  "sigil_splitter_1": {
+   "fps": 8,
+   "h": 28,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "w": 28,
+   "x": 262,
+   "y": 65
+  },
+  "sigil_splitter_2": {
+   "fps": 8,
+   "h": 28,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "w": 28,
+   "x": 291,
+   "y": 65
+  },
+  "sigil_splitter_3": {
+   "fps": 8,
+   "h": 28,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "w": 28,
+   "x": 320,
+   "y": 65
+  },
+  "sigil_splitter_4": {
+   "fps": 8,
+   "h": 28,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "w": 28,
+   "x": 349,
+   "y": 65
+  },
+  "sigil_splitter_5": {
+   "fps": 8,
+   "h": 28,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "w": 28,
+   "x": 378,
+   "y": 65
+  },
   "sigil_stammklang_0": {
    "fps": 8,
    "h": 28,
@@ -2520,6 +2412,114 @@
    "w": 28,
    "x": 233,
    "y": 268
+  },
+  "sigil_strang_0": {
+   "fps": 8,
+   "h": 28,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "w": 28,
+   "x": 262,
+   "y": 94
+  },
+  "sigil_strang_1": {
+   "fps": 8,
+   "h": 28,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "w": 28,
+   "x": 291,
+   "y": 94
+  },
+  "sigil_strang_2": {
+   "fps": 8,
+   "h": 28,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "w": 28,
+   "x": 320,
+   "y": 94
+  },
+  "sigil_strang_3": {
+   "fps": 8,
+   "h": 28,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "w": 28,
+   "x": 349,
+   "y": 94
+  },
+  "sigil_strang_4": {
+   "fps": 8,
+   "h": 28,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "w": 28,
+   "x": 378,
+   "y": 94
+  },
+  "sigil_strang_5": {
+   "fps": 8,
+   "h": 28,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "w": 28,
+   "x": 407,
+   "y": 94
+  },
+  "sigil_takt_0": {
+   "fps": 8,
+   "h": 28,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "w": 28,
+   "x": 407,
+   "y": 65
+  },
+  "sigil_takt_1": {
+   "fps": 8,
+   "h": 28,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "w": 28,
+   "x": 436,
+   "y": 65
+  },
+  "sigil_takt_2": {
+   "fps": 8,
+   "h": 28,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "w": 28,
+   "x": 465,
+   "y": 65
+  },
+  "sigil_takt_3": {
+   "fps": 8,
+   "h": 28,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "w": 28,
+   "x": 1,
+   "y": 94
+  },
+  "sigil_takt_4": {
+   "fps": 8,
+   "h": 28,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "w": 28,
+   "x": 30,
+   "y": 94
+  },
+  "sigil_takt_5": {
+   "fps": 8,
+   "h": 28,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "w": 28,
+   "x": 59,
+   "y": 94
   },
   "sigil_taubes_ohr_0": {
    "fps": 8,
@@ -2629,60 +2629,6 @@
    "x": 117,
    "y": 326
   },
-  "sigil_trommel_0": {
-   "fps": 8,
-   "h": 28,
-   "pivotX": 0.5,
-   "pivotY": 0.5,
-   "w": 28,
-   "x": 59,
-   "y": 65
-  },
-  "sigil_trommel_1": {
-   "fps": 8,
-   "h": 28,
-   "pivotX": 0.5,
-   "pivotY": 0.5,
-   "w": 28,
-   "x": 88,
-   "y": 65
-  },
-  "sigil_trommel_2": {
-   "fps": 8,
-   "h": 28,
-   "pivotX": 0.5,
-   "pivotY": 0.5,
-   "w": 28,
-   "x": 117,
-   "y": 65
-  },
-  "sigil_trommel_3": {
-   "fps": 8,
-   "h": 28,
-   "pivotX": 0.5,
-   "pivotY": 0.5,
-   "w": 28,
-   "x": 146,
-   "y": 65
-  },
-  "sigil_trommel_4": {
-   "fps": 8,
-   "h": 28,
-   "pivotX": 0.5,
-   "pivotY": 0.5,
-   "w": 28,
-   "x": 175,
-   "y": 65
-  },
-  "sigil_trommel_5": {
-   "fps": 8,
-   "h": 28,
-   "pivotX": 0.5,
-   "pivotY": 0.5,
-   "w": 28,
-   "x": 204,
-   "y": 65
-  },
   "sigil_windschliff_0": {
    "fps": 8,
    "h": 28,
@@ -2736,6 +2682,60 @@
    "w": 28,
    "x": 378,
    "y": 239
+  },
+  "sigil_wucht_0": {
+   "fps": 8,
+   "h": 28,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "w": 28,
+   "x": 59,
+   "y": 65
+  },
+  "sigil_wucht_1": {
+   "fps": 8,
+   "h": 28,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "w": 28,
+   "x": 88,
+   "y": 65
+  },
+  "sigil_wucht_2": {
+   "fps": 8,
+   "h": 28,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "w": 28,
+   "x": 117,
+   "y": 65
+  },
+  "sigil_wucht_3": {
+   "fps": 8,
+   "h": 28,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "w": 28,
+   "x": 146,
+   "y": 65
+  },
+  "sigil_wucht_4": {
+   "fps": 8,
+   "h": 28,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "w": 28,
+   "x": 175,
+   "y": 65
+  },
+  "sigil_wucht_5": {
+   "fps": 8,
+   "h": 28,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "w": 28,
+   "x": 204,
+   "y": 65
   },
   "sigil_wurzelmark_0": {
    "fps": 8,

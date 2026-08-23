@@ -91,33 +91,33 @@ public enum Tuning {
     // der Fassung, nicht am Kern. Hier steht nur, was in die Ferne geht.
     public static func ranged(_ kern: Kern) -> RangedProfile {
         switch kern {
-        case .stimmgabel:
+        case .puls:
             return RangedProfile(damage: 1, speed: 320, cost: 12, cooldown: 0.26,
                                  count: 2, spread: 0.13, radius: 4,
                                  pierces: 0, lifetime: 1.0, gravity: 60)
-        case .leier:
+        case .dreischlag:
             return RangedProfile(damage: 1, speed: 300, cost: 14, cooldown: 0.28,
                                  count: 3, spread: 0.20, radius: 5,
                                  pierces: 0, lifetime: 1.1, gravity: 90)
-        case .trommel:
+        case .wucht:
             return RangedProfile(damage: 3, speed: 190, cost: 24, cooldown: 0.60,
                                  count: 1, spread: 0, radius: 9,
                                  pierces: 2, lifetime: 1.5, gravity: 0)
-        case .floete:
+        case .splitter:
             return RangedProfile(damage: 2, speed: 430, cost: 10, cooldown: 0.22,
                                  count: 1, spread: 0, radius: 4,
                                  pierces: 1, lifetime: 0.85, gravity: 0)
-        case .metronom:
+        case .takt:
             // Ticken: einzeln fast nichts, aber ununterbrochen.
             return RangedProfile(damage: 1, speed: 340, cost: 6, cooldown: 0.13,
                                  count: 1, spread: 0, radius: 3,
                                  pierces: 0, lifetime: 0.70, gravity: 0)
-        case .glocke:
+        case .nachbeben:
             // Ein schwerer Schlag, der langsam durch den Raum wandert.
             return RangedProfile(damage: 4, speed: 150, cost: 30, cooldown: 0.78,
                                  count: 1, spread: 0, radius: 11,
                                  pierces: 3, lifetime: 1.9, gravity: 0)
-        case .orgelpfeife:
+        case .strang:
             // Eine Lanze: schnell, schmal, geht durch alles hindurch.
             return RangedProfile(damage: 2, speed: 520, cost: 16, cooldown: 0.36,
                                  count: 1, spread: 0, radius: 3,

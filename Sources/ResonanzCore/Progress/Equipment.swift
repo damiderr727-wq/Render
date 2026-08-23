@@ -107,7 +107,7 @@ public enum EquipmentCatalog {
         openings: 0,
         stil: .bogen,
         summary: "NICHTS HAELT SIE - DAFUER HAENGT IHR AUCH NICHTS IM WEG",
-        flavour: "SO IST SIE AUFGEWACHT. EIN KLANG, EINE STIMMGABEL, "
+        flavour: "SO IST SIE AUFGEWACHT. EIN KLANG, EINE PULS, "
                + "ZWEI SPITZEN, AUF DENEN SIE STEHT.",
         modifiers: Modifiers(moveSpeed: 1.06, dashDistance: 1.05, cohesion: 0.8))
 
@@ -155,7 +155,7 @@ public enum EquipmentCatalog {
         name: "SCHLAGFASSUNG",
         openings: 2,
         stil: .sturz,
-        summary: "BASSTON UND TROMMEL REISSEN - DAFUER SPRINGT SIE NIEDRIG",
+        summary: "BASSTON UND WUCHT REISSEN - DAFUER SPRINGT SIE NIEDRIG",
         flavour: "WIE EIN KESSEL, DER NUR NACH UNTEN ATMET. "
                + "MAN HOERT SIE DURCH DEN BODEN, BEVOR MAN SIE SIEHT.",
         modifiers: Modifiers(moveSpeed: 0.9, jumpPower: 0.85, dashDistance: 0.9,
@@ -285,7 +285,7 @@ public struct Stats: Sendable {
     private let m: Modifiers
 
     public init(equipment: Equipment = EquipmentCatalog.mantel,
-                kern: Kern = .stimmgabel,
+                kern: Kern = .puls,
                 siegel: [Siegel] = [],
                 gebrochen: Bool = false) {
         self.equipment = equipment

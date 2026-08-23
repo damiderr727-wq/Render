@@ -7,7 +7,7 @@ final class RueckstossTests: XCTestCase {
     private func heldin(inDerLuft: Bool) -> Player {
         let spieler = Player(position: Vec2(100, 100),
                              progression: Progression(abilities: [.fluegelschlag]),
-                             kern: .leier)
+                             kern: .dreischlag)
         spieler.placeAt(Vec2(100, 100), facing: 1)
         // Frisch gesetzt hat sie noch keinen Boden unter sich - genau
         // der Zustand, um den es hier geht. Fuer den Bodenfall wird sie

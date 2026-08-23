@@ -26,7 +26,7 @@ public final class GameScene: SKScene {
     private var shake: Double = 0
     private var currentRoomID = ""
     private var playerState: PlayerState = .idle
-    private var playerKern: Kern = .stimmgabel
+    private var playerKern: Kern = .puls
     private var playerGarment = EquipmentCatalog.mantel.id
 
     private var playerNode = SKSpriteNode()
@@ -80,7 +80,7 @@ public final class GameScene: SKScene {
         cameraNode.addChild(bestiarium)
         bestiarium.build(in: Self.designSize)
 
-        playerNode = atlas.sprite("cadence_stimmgabel_mantel_idle_0")
+        playerNode = atlas.sprite("cadence_puls_mantel_idle_0")
         playerNode.zPosition = 5
         renderer.layers.entities.addChild(playerNode)
 
@@ -504,7 +504,7 @@ public final class GameScene: SKScene {
 
     private func syncProjectiles() {
         while projectileNodes.count < sim.projectiles.count {
-            let node = atlas.sprite("note_leier")
+            let node = atlas.sprite("stoss_dreischlag")
             node.zPosition = 9
             renderer.layers.effects.addChild(node)
             projectileNodes.append(node)

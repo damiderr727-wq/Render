@@ -15,7 +15,7 @@ final class EquipmentTests: XCTestCase {
     }
 
     private func stats(_ equipment: Equipment,
-                       kern: Kern = .stimmgabel,
+                       kern: Kern = .puls,
                        siegel: [Siegel] = []) -> Stats {
         Stats(equipment: equipment, kern: kern, siegel: siegel)
     }
@@ -28,7 +28,7 @@ final class EquipmentTests: XCTestCase {
     // MARK: - Der Mantel und die Stimmgabel
 
     func testMantelUndStimmgabelVerschiebenNichts() {
-        let s = stats(EquipmentCatalog.mantel, kern: .stimmgabel)
+        let s = stats(EquipmentCatalog.mantel, kern: .puls)
         XCTAssertEqual(s.runSpeed, Tuning.runSpeed, accuracy: 0.0001)
         XCTAssertEqual(s.jumpVelocity, Tuning.jumpVelocity, accuracy: 0.0001)
         XCTAssertEqual(s.dashSpeed, Tuning.dashSpeed, accuracy: 0.0001)
@@ -36,7 +36,7 @@ final class EquipmentTests: XCTestCase {
         XCTAssertEqual(s.maxHealth(crystals: 5), 10, "Fuenf Kristalle sind zehn Haelften")
         XCTAssertEqual(s.melee.reach, Kampfstil.bogen.melee.reach, accuracy: 0.0001)
         XCTAssertEqual(s.melee.damage, Kampfstil.bogen.melee.damage)
-        XCTAssertEqual(s.ranged.damage, Tuning.ranged(.stimmgabel).damage)
+        XCTAssertEqual(s.ranged.damage, Tuning.ranged(.puls).damage)
     }
 
     func testOhneGueltigeFassungStehtSieDaWieSieAufgewachtIst() {
@@ -130,24 +130,24 @@ final class EquipmentTests: XCTestCase {
 
     func testDerKernBestimmtDenMagiestil() {
         let mantel = EquipmentCatalog.mantel
-        let gabel = stats(mantel, kern: .stimmgabel)
-        let leier = stats(mantel, kern: .leier)
-        let trommel = stats(mantel, kern: .trommel)
-        let floete = stats(mantel, kern: .floete)
+        let gabel = stats(mantel, kern: .puls)
+        let dreischlag = stats(mantel, kern: .dreischlag)
+        let wucht = stats(mantel, kern: .wucht)
+        let splitter = stats(mantel, kern: .splitter)
 
-        XCTAssertEqual(leier.ranged.count, 3, "Die Leier ist ein Dreiklang")
+        XCTAssertEqual(dreischlag.ranged.count, 3, "Die Leier ist ein Dreiklang")
         XCTAssertEqual(gabel.ranged.count, 2)
-        XCTAssertGreaterThan(trommel.ranged.damage, floete.ranged.damage)
-        XCTAssertGreaterThan(floete.ranged.speed, trommel.ranged.speed)
+        XCTAssertGreaterThan(wucht.ranged.damage, splitter.ranged.damage)
+        XCTAssertGreaterThan(splitter.ranged.speed, wucht.ranged.speed)
         // Der Kern verschiebt auch ihre Anlage, nicht nur den Schuss.
-        XCTAssertGreaterThan(floete.runSpeed, trommel.runSpeed)
-        XCTAssertGreaterThan(trommel.maxHealth(crystals: 5), floete.maxHealth(crystals: 5))
+        XCTAssertGreaterThan(splitter.runSpeed, wucht.runSpeed)
+        XCTAssertGreaterThan(wucht.maxHealth(crystals: 5), splitter.maxHealth(crystals: 5))
     }
 
     func testDerKernAendertDenNahkampfNicht() {
         let mantel = EquipmentCatalog.mantel
-        let a = stats(mantel, kern: .trommel).melee
-        let b = stats(mantel, kern: .floete).melee
+        let a = stats(mantel, kern: .wucht).melee
+        let b = stats(mantel, kern: .splitter).melee
         // Beide tragen dieselbe Fassung, also schlagen sie gleich weit.
         XCTAssertEqual(a.reach, b.reach, accuracy: 0.0001)
         XCTAssertEqual(a.shape, b.shape)
@@ -230,22 +230,22 @@ final class EquipmentTests: XCTestCase {
 
     func testDieNeuenKerneKlingenVerschieden() {
         let m = EquipmentCatalog.mantel
-        let takt = stats(m, kern: .metronom)
-        let glocke = stats(m, kern: .glocke)
-        let pfeife = stats(m, kern: .orgelpfeife)
+        let takt = stats(m, kern: .takt)
+        let nachbeben = stats(m, kern: .nachbeben)
+        let pfeife = stats(m, kern: .strang)
 
         // Das Metronom tickt: billig und ununterbrochen.
-        XCTAssertLessThan(takt.ranged.cooldown, glocke.ranged.cooldown / 4)
-        XCTAssertLessThan(takt.ranged.cost, glocke.ranged.cost / 2)
+        XCTAssertLessThan(takt.ranged.cooldown, nachbeben.ranged.cooldown / 4)
+        XCTAssertLessThan(takt.ranged.cost, nachbeben.ranged.cost / 2)
         // Die Glocke schlaegt schwer und langsam.
-        XCTAssertGreaterThan(glocke.ranged.damage, takt.ranged.damage)
-        XCTAssertGreaterThan(glocke.ranged.radius, pfeife.ranged.radius)
+        XCTAssertGreaterThan(nachbeben.ranged.damage, takt.ranged.damage)
+        XCTAssertGreaterThan(nachbeben.ranged.radius, pfeife.ranged.radius)
         // Die Pfeife geht durch alles hindurch.
-        XCTAssertGreaterThan(pfeife.ranged.pierces, glocke.ranged.pierces)
-        XCTAssertGreaterThan(pfeife.ranged.speed, glocke.ranged.speed * 2)
+        XCTAssertGreaterThan(pfeife.ranged.pierces, nachbeben.ranged.pierces)
+        XCTAssertGreaterThan(pfeife.ranged.speed, nachbeben.ranged.speed * 2)
         // Und jeder verschiebt ihre Anlage anders.
-        XCTAssertGreaterThan(glocke.maxHealth(crystals: 5), pfeife.maxHealth(crystals: 5))
-        XCTAssertGreaterThan(takt.resonanceRegen, glocke.resonanceRegen)
+        XCTAssertGreaterThan(nachbeben.maxHealth(crystals: 5), pfeife.maxHealth(crystals: 5))
+        XCTAssertGreaterThan(takt.resonanceRegen, nachbeben.resonanceRegen)
     }
 
     // MARK: - Nichts darf unspielbar werden
@@ -401,10 +401,10 @@ final class EquipmentTests: XCTestCase {
         for k in KlingenKatalog.all where k.id != KlingenKatalog.schlicht.id {
             XCTAssertEqual(klingen[k.id], 1, "\(k.id) muss genau einmal liegen")
         }
-        for k in Kern.allCases where k != .stimmgabel {
+        for k in Kern.allCases where k != .puls {
             XCTAssertEqual(kerne[k.rawValue], 1, "\(k.rawValue) muss genau einmal liegen")
         }
-        XCTAssertNil(kerne[Kern.stimmgabel.rawValue],
+        XCTAssertNil(kerne[Kern.puls.rawValue],
                      "Die Stimmgabel steckt von Anfang an in ihr")
     }
 

@@ -38,7 +38,7 @@ public final class Player {
     private var slamRecovery: Double = 0
 
     // MARK: Kampf
-    public private(set) var kern: Kern = .leier
+    public private(set) var kern: Kern = .dreischlag
     public private(set) var attackTimer: Double = 0
     public private(set) var attackIsMelee = false
     private var attackCooldown: Double = 0

@@ -451,70 +451,6 @@
    "x": 285,
    "y": 195
   },
-  "note_dissonanz": {
-   "h": 12,
-   "pivotX": 0.5,
-   "pivotY": 0.5,
-   "w": 18,
-   "x": 134,
-   "y": 195
-  },
-  "note_floete": {
-   "h": 12,
-   "pivotX": 0.5,
-   "pivotY": 0.5,
-   "w": 18,
-   "x": 58,
-   "y": 195
-  },
-  "note_glocke": {
-   "h": 12,
-   "pivotX": 0.5,
-   "pivotY": 0.5,
-   "w": 18,
-   "x": 96,
-   "y": 195
-  },
-  "note_leier": {
-   "h": 12,
-   "pivotX": 0.5,
-   "pivotY": 0.5,
-   "w": 18,
-   "x": 20,
-   "y": 195
-  },
-  "note_metronom": {
-   "h": 12,
-   "pivotX": 0.5,
-   "pivotY": 0.5,
-   "w": 18,
-   "x": 77,
-   "y": 195
-  },
-  "note_orgelpfeife": {
-   "h": 12,
-   "pivotX": 0.5,
-   "pivotY": 0.5,
-   "w": 18,
-   "x": 115,
-   "y": 195
-  },
-  "note_stimmgabel": {
-   "h": 12,
-   "pivotX": 0.5,
-   "pivotY": 0.5,
-   "w": 18,
-   "x": 1,
-   "y": 195
-  },
-  "note_trommel": {
-   "h": 12,
-   "pivotX": 0.5,
-   "pivotY": 0.5,
-   "w": 18,
-   "x": 39,
-   "y": 195
-  },
   "ring_gross_0": {
    "fps": 24,
    "h": 66,
@@ -649,6 +585,70 @@
    "w": 50,
    "x": 52,
    "y": 68
+  },
+  "stoss_dissonanz": {
+   "h": 12,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "w": 18,
+   "x": 134,
+   "y": 195
+  },
+  "stoss_dreischlag": {
+   "h": 12,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "w": 18,
+   "x": 20,
+   "y": 195
+  },
+  "stoss_nachbeben": {
+   "h": 12,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "w": 18,
+   "x": 96,
+   "y": 195
+  },
+  "stoss_puls": {
+   "h": 12,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "w": 18,
+   "x": 1,
+   "y": 195
+  },
+  "stoss_splitter": {
+   "h": 12,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "w": 18,
+   "x": 58,
+   "y": 195
+  },
+  "stoss_strang": {
+   "h": 12,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "w": 18,
+   "x": 115,
+   "y": 195
+  },
+  "stoss_takt": {
+   "h": 12,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "w": 18,
+   "x": 77,
+   "y": 195
+  },
+  "stoss_wucht": {
+   "h": 12,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "w": 18,
+   "x": 39,
+   "y": 195
   }
  },
  "height": 208,

@@ -74,7 +74,7 @@ public final class SoundBoard {
 
         // Die beiden Angriffe kennen **jeden** Kern.
         //
-        // Sie kannten drei - leier, trommel, floete -, und dabei ist es
+        // Sie kannten drei - dreischlag, wucht, splitter -, und dabei ist es
         // geblieben, waehrend die Reihe auf sieben gewachsen ist. Unter
         // Linux faellt das nicht auf: dort wird diese ganze Datei nicht
         // uebersetzt. Am iPad ist es ein Uebersetzungsfehler, und das ist
@@ -82,25 +82,25 @@ public final class SoundBoard {
         // vier Kerne stumm nach Leier klingen lassen.
         case .meleeSwing(let kern):
             switch kern {
-            case .stimmgabel:
+            case .puls:
                 // Zwei Zinken, ein sauberer Ton. Mehr kann sie nicht.
                 let note = nextComboNote()
                 synth.play(.bell, midi: note, duration: 0.34, gain: 0.11)
                 synth.noise(duration: 0.06, gain: 0.05, cutoff: 4200)
-            case .leier:
+            case .dreischlag:
                 let base = nextComboNote()
                 for (i, interval) in [0.0, 4, 7, 12].enumerated() {
                     synth.play(.pluck, midi: base + interval, duration: 0.5,
                                gain: 0.13, delaySeconds: Double(i) * 0.018)
                 }
-            case .trommel:
+            case .wucht:
                 synth.noise(duration: 0.26, gain: 0.30, cutoff: 420, sweepTo: 90)
                 synth.sweep(fromMidi: 45, toMidi: 28, duration: 0.3, gain: 0.26)
-            case .floete:
+            case .splitter:
                 let note = nextComboNote(octave: 1)
                 synth.sweep(fromMidi: note - 3, toMidi: note, duration: 0.09, gain: 0.14)
                 synth.noise(duration: 0.07, gain: 0.05, cutoff: 5000)
-            case .metronom:
+            case .takt:
                 // Der Takt selbst: kein grosser Ton, sondern drei kleine
                 // in gleichem Abstand.
                 let note = nextComboNote()
@@ -108,14 +108,14 @@ public final class SoundBoard {
                     synth.play(.pluck, midi: note, duration: 0.12, gain: 0.10,
                                delaySeconds: Double(i) * 0.055)
                 }
-            case .glocke:
+            case .nachbeben:
                 // Schwer und weit - er hallt nach, statt zu treffen.
                 let base = nextComboNote(octave: -1)
                 synth.play(.bell, midi: base, duration: 1.4, gain: 0.15)
                 synth.play(.bell, midi: base + 7, duration: 1.1, gain: 0.08,
                            delaySeconds: 0.04)
                 synth.noise(duration: 0.2, gain: 0.08, cutoff: 1400, sweepTo: 300)
-            case .orgelpfeife:
+            case .strang:
                 // Ein einziger gerader Ton, der durch alles hindurchgeht.
                 let note = nextComboNote()
                 synth.play(.organ, midi: note, duration: 0.42, gain: 0.16)
@@ -124,33 +124,33 @@ public final class SoundBoard {
 
         case .rangedShot(let kern):
             switch kern {
-            case .stimmgabel:
+            case .puls:
                 let note = nextComboNote(octave: 1)
                 synth.sweep(fromMidi: note, toMidi: note + 2, duration: 0.24, gain: 0.11)
-            case .leier:
+            case .dreischlag:
                 let base = nextComboNote(octave: 1)
                 for (i, interval) in [0.0, 3, 7].enumerated() {
                     synth.play(.pluck, midi: base + interval, duration: 0.7,
                                gain: 0.11, delaySeconds: Double(i) * 0.03)
                 }
-            case .trommel:
+            case .wucht:
                 synth.sweep(fromMidi: 38, toMidi: 24, duration: 0.45, gain: 0.24, waveform: "triangle")
                 synth.noise(duration: 0.3, gain: 0.14, cutoff: 320, sweepTo: 100)
-            case .floete:
+            case .splitter:
                 let note = nextComboNote(octave: 2)
                 synth.sweep(fromMidi: note, toMidi: note + 7, duration: 0.3, gain: 0.13)
-            case .metronom:
+            case .takt:
                 let note = nextComboNote(octave: 1)
                 for i in 0..<4 {
                     synth.play(.pluck, midi: note, duration: 0.16, gain: 0.09,
                                delaySeconds: Double(i) * 0.07)
                 }
-            case .glocke:
+            case .nachbeben:
                 let base = nextComboNote()
                 synth.play(.bell, midi: base, duration: 1.8, gain: 0.14)
                 synth.sweep(fromMidi: base - 12, toMidi: base - 19,
                             duration: 0.9, gain: 0.10, waveform: "triangle")
-            case .orgelpfeife:
+            case .strang:
                 let note = nextComboNote(octave: 1)
                 synth.play(.organ, midi: note, duration: 0.9, gain: 0.15)
                 synth.play(.organ, midi: note - 12, duration: 0.9, gain: 0.09)

@@ -26,7 +26,7 @@ from pixelkit import Canvas, Palette as P, hash01, hexc, mix, shade
 W, H = 24, 32
 GROUND = H - 1
 
-MASKS = ["schild", "rund", "lang", "kantig", "glocke"]
+MASKS = ["schild", "rund", "lang", "kantig", "nachbeben"]
 CROWNS = ["gabel", "zinken", "stab", "hut"]
 
 
@@ -70,7 +70,7 @@ def draw_mask(c: Canvas, mx: int, cy: int, style: str) -> tuple[int, int]:
         c.set(mx - 3, cy - 1, P.BONE_LO)
         c.set(mx + 2, cy - 2, shade(P.BONE, 0.2))
 
-    else:  # glocke
+    else:  # nachbeben
         top, bot = cy - 4, cy + 3
         for y in range(top, bot + 1):
             t = (y - top) / (bot - top)

@@ -20,8 +20,8 @@ final class BruchTests: XCTestCase {
     }
 
     func testDerBruchMachtSieAggressiverInJederHinsicht() {
-        let vorher = Stats(equipment: EquipmentCatalog.mantel, kern: .leier)
-        let nachher = Stats(equipment: Bruch.entfesselt, kern: .leier, gebrochen: true)
+        let vorher = Stats(equipment: EquipmentCatalog.mantel, kern: .dreischlag)
+        let nachher = Stats(equipment: Bruch.entfesselt, kern: .dreischlag, gebrochen: true)
 
         XCTAssertGreaterThan(nachher.runSpeed, vorher.runSpeed)
         XCTAssertGreaterThan(nachher.dashSpeed, vorher.dashSpeed)

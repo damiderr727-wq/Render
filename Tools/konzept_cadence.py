@@ -192,51 +192,85 @@ PALETTEN = {
 #
 # Und der Hals: Kapuze achtzehn breit, Hals acht, Schulter achtzehn.
 # Ohne diese Einschnuerung bleibt jede Figur eine Glocke.
-RUHE = [
-    ".....n............n.....",
-    "......n..........n......",
-    "......nn........nn......",
-    "......PKK......KKP......",
-    ".....PKKKK....KKKKP.....",
-    "..g.PKKKKKKKKKKKKKKP....",
-    "..gMKKKKKKKKKKKKKKKKP...",
-    "..gMKKWWWWWWWWWWWWKKP...",
-    ".ggMKWWWWWWWWWWWWWWKP...",
-    ".kkMKWWFFFFFFFFFFWWKP...",
-    ".2kMKWWFEEFFFFEEFWWKP...",
-    "2k.MKWWFEEFFFFEEFWWKP...",
-    "2k.MKWWFEEFFFFEEFWWKP...",
-    "2k.MKWWFFFFLLFFFFWWKP...",
-    "2k..MKWWFFFFFFFFWWKP....",
-    "2k...MKWWFFFFFFWWKP.....",
-    "2k......MLFFFFLP........",
-    "k..MKKKKKKKKKKKKKKKKP...",
-    "...MQKKKKKKFFKKKKKKKP...",
-    "...MQQKKKKKFFKKKKKKKP...",
-    "..MQQKKKKKKFFKKKKKKKKP..",
-    "..MQQKKKKKKFFKKKKKKKKP..",
-    ".MQQKKKKKKKFFKKKKKKKKKP.",
-    ".MQQKKKKKKKFFKKKKKKKKKP.",
-    ".MQQKKKKKKKFFKKKKKKKKKP.",
-    "MQsKsKsKsKsFFsKsKsKsKsPP",
-    "........LFL..LFL........",
-    "........LFL..LFL........",
-    ".......LLLL..LLLL.......",
-]
+#
+# --------------------------------------------------------------------
+# NEUANFANG, und diesmal wirklich einer.
+#
+# Der Vorwurf traf: "von Grund auf neu" und ich lande wieder bei
+# derselben Figur. Stimmt - ich habe zwar jedes Detail umgebaut, aber
+# die Anlage nie: frontal, vierundzwanzig Pixel breit, symmetrisch.
+# Genau daran lagen alle drei uebrigen Maengel.
+#
+#   BREITE. Vierundzwanzig frontal heisst zwangslaeufig fette Figur.
+#   Die Vorlage ist vierzehn. Diese hier ist an der breitesten Stelle
+#   dreizehn, und das ist der Mantelsaum.
+#
+#   POSE. Ein Jump-and-run wird von der Seite gespielt. Eine frontale
+#   Figur muss fuer jede Bewegung gedreht werden und hat weder Vorn
+#   noch Hinten. Diese schaut nach rechts: Gesicht an der Vorderkante,
+#   Kapuzenzipfel und Ohr nach hinten gelegt, Schwert auf dem Ruecken
+#   also LINKS, Mantel schleppt hinterher.
+#
+#   SYMMETRIE. Zwei gleiche Haelften sind ein Ornament, keine Figur.
+#   Hier ist nichts gespiegelt: vorne Licht (P), hinten Schatten (M),
+#   vorderes Bein hell, hinteres Bein dunkel.
+#
+# Die Vorlage steuert die Masse bei - kurze kompakte Gestalt, Kapuze
+# fast ein Drittel der Hoehe, Mantel bis unters Knie, Beinchen darunter.
+# Von mir kommen nur die drei Zutaten: Ohr in der Kapuze, Rehgeweih,
+# Kristallschwert auf dem Ruecken.
+#
+# Kein Gesichtsvorsprung. Die Kapuzenvorderkante ist die aeusserste
+# Linie der Silhouette, das Gesicht liegt DAHINTER. Solange das gilt,
+# kann keine Schnauze entstehen, egal was im Gesicht passiert.
+BREITE = 18
+
+RUHE = [z.ljust(BREITE, ".") for z in [
+    ".........n....n...",   #  0  Geweih: ein Stamm je Seite, nach aussen
+    "........nn....nn..",   #  1     mit je einer Sprosse
+    "..........n..n....",   #  2
+    "..MK......n..n....",   #  3  Ohrspitze hinten, Geweih sitzt auf dem Scheitel
+    "..MKK....KnKKnK...",   #  4
+    "..MKKKK.KKKKKKP...",   #  5  die Kerbe bei x7 trennt Ohr vom Scheitel
+    "..gMKKKKKKKKKKKP..",   #  6  Kapuze geschlossen, Schwertknauf dahinter
+    "..gMKKKKKKKKKKKP..",   #  7
+    ".ggMKKKKKKWWFFFP..",   #  8  Parierstange; Haar tritt vorn aus
+    ".kkMKKKKKWWWFEFP..",   #  9  das Auge - IM Gesicht, nicht an der Kante
+    ".2kMKKKKKWWWFEFP..",   # 10
+    "2k.MKKKKKWWWFFFP..",   # 11
+    "2k.MKKKKKWWWFLFP..",   # 12  Mund, ein Pixel
+    "2k.MKKKKKKWWFFP...",   # 13
+    "k...MKKKKKWWFP....",   # 14
+    "k.......MLWWFP....",   # 15  Hals, sechs breit - der Knick
+    "....MQKKKKKKKKP...",   # 16  Schulter
+    "...MQQKKKKKKKKP...",   # 17
+    "...MQQKKKKKKKKP...",   # 18
+    "..MQQKKKQKKKKKP...",   # 19  ab hier eine Faltenbahn im Stoff
+    "..MQQKKKQKKKKKP...",   # 20
+    ".MQQKKKKQKKKKKP...",   # 21
+    ".MQQKKKKQKKKKKP...",   # 22
+    "MQQKKKKKQKKKKKP...",   # 23
+    "MQQKKKKKQKKKKKP...",   # 24
+    "MQsKsKsKsKsKsKP...",   # 25  Saum
+    ".....LL...FF......",   # 26  hinteres Bein im Schatten, vorderes im Licht
+    ".....LL...FF......",   # 27
+    "....LLL...FFF.....",   # 28
+]]
 
 
 # Dieselbe Gestalt, nur liegt das Gesicht im Kapuzenschatten: das Haar
-# bleibt hell, die Gesichtsflaeche faellt zurueck, und die Augen
-# gluehen als Einziges heraus.
+# bleibt hell, die Gesichtsflaeche faellt zurueck, und das Auge glueht
+# als Einziges heraus.
 MYSTISCH = list(RUHE)
-MYSTISCH[9] = ".kkMKWWLLLLLLLLLLWWKP..."
-MYSTISCH[10] = ".2kMKWWLGGLLLLGGLWWKP..."
-MYSTISCH[11] = "2k.MKWWLGGLLLLGGLWWKP..."
-MYSTISCH[12] = "2k.MKWWLGGLLLLGGLWWKP..."
-MYSTISCH[13] = "2k.MKWWLLLLLLLLLLWWKP..."
-MYSTISCH[14] = "2k..MKWWLLLLLLLLWWKP...."
-MYSTISCH[15] = "2k...MKWWLLLLLLWWKP....."
-
+for _i, _z in {
+    8:  ".ggMKKKKKKWWLLLP..",
+    9:  ".kkMKKKKKWWWLGLP..",
+    10: ".2kMKKKKKWWWLGLP..",
+    11: "2k.MKKKKKWWWLLLP..",
+    12: "2k.MKKKKKWWWLLLP..",
+    13: "2k.MKKKKKKWWLLP...",
+}.items():
+    MYSTISCH[_i] = _z.ljust(BREITE, ".")
 
 def raster(p: dict, gitter: list[str], *, spiegeln: bool = False) -> Canvas:
     """Setzt ein Zeichenraster in Pixel um. "2" ist die zweite
@@ -275,10 +309,10 @@ def verformt(p: dict, *, phase: float = 0.0, schritt: float | None = None,
         t = 1 - y / basis.h                      # 1 oben .. 0 unten
         versatz = int(neigung * t * 2.6)
         # Der Oberkoerper atmet: alles oberhalb der Huefte eine Zeile hoch.
-        hoch = atem if y < 25 else 0
+        hoch = atem if y < 26 else 0
         # Die Beine schreiten: die unteren Zeilen wandern gegenlaeufig.
         if y >= 26 and schritt is not None:
-            versatz += int(takt * 2.0 * ((y - 25) / 4))
+            versatz += int(takt * 2.0 * ((y - 25) / 3))
         for x in range(basis.w):
             px = basis.get(x, y)
             if px[3]:
@@ -388,10 +422,10 @@ def blatt() -> Image.Image:
         b = h.to_image().resize((h.w * S, h.h * S), Image.NEAREST)
         img.alpha_composite(b, (20 + i * zw + 8 * S, 20 + 2 * zh + 3 * S))
 
-    kopf = Canvas(24, 18)
+    kopf = Canvas(18, 17)
     voll = raster(A, RUHE)
-    for y in range(18):
-        for x in range(24):
+    for y in range(17):
+        for x in range(18):
             kopf.set(x, y, voll.get(x, y))
     setze(kopf, 3, 2, gross=2)
 

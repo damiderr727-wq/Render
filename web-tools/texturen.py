@@ -430,27 +430,55 @@ def verlauf(W, H, oben, unten, mitte=None):
     y = np.linspace(0, 1, H)[:, None, None]; c = rgb(oben) * (1 - y) + rgb(unten) * y; c = np.broadcast_to(c, (H, W, 3)).copy()
     return c
 
-def portrait(seed, haut, rock, grund, kragen, art):
-    W, H = 256 * 2, 340 * 2; r = rng(seed); y, x = np.mgrid[0:H, 0:W]; u, v = (x / W - .5) * W / H, y / H
-    c = np.ones((H, W, 3)) * rgb(grund) * (.35 + .9 * np.exp(-(((u + .12) / .3) ** 2 + ((v - .33) / .35) ** 2)))[..., None]
-    schul = glatt(0, .015, v - (.62 + 1.5 * np.maximum(np.abs(u) - .07, 0) ** 1.35 * .9 + .0)) * (np.abs(u) < .42)
-    c = mix(c, rgb(rock) * (.6 + .9 * np.exp(-((u + .1) / .12) ** 2))[..., None], schul)
-    if art == 'frau': hr = glatt(0, .02, 1 - np.sqrt(((u) / .135) ** 2 + ((v - .33) / .185) ** 2)); c = mix(c, rgb('#2a1a10'), hr)
-    hals = glatt(0, .01, .055 - np.abs(u)) * (v > .42) * (v < .68); c = mix(c, rgb(haut) * .62, hals)
-    kr = (np.abs(u) < .10 + .1 * (v - .6)) * glatt(0, .01, v - (.60 + .35 * np.abs(u))) * glatt(0, .01, (.70 - .9 * np.abs(u)) - v); c = mix(c, rgb(kragen), kr)
-    kopf = glatt(0, .03, 1 - np.sqrt((u / (.098 - .02 * glatt(.36, .5, v))) ** 2 + ((v - .355) / .145) ** 2))
-    licht = np.clip(.72 - 5.2 * (u + .015) - .6 * (v - .33), .16, 1.15); c = mix(c, rgb(haut) * licht[..., None], kopf)
-    if art != 'frau': hr = kopf * glatt(0, .02, .285 + .12 * np.abs(u + .02) - v); c = mix(c, rgb('#3b332b'), hr)
-    for s in (-1, 1):
-        e = np.exp(-(((u - s * .041) / .021) ** 2 + ((v - .345) / .014) ** 2)); c *= (1 - .75 * e * kopf)[..., None]
-    c *= (1 - .5 * np.exp(-((u + .0) / .03) ** 2 - ((v - .437) / .006) ** 2) * kopf)[..., None]
-    c *= (1 - .35 * np.exp(-((u - .014) / .010) ** 2 - ((v - .385) / .035) ** 2) * kopf)[..., None]
-    im = Image.fromarray((np.clip(c, 0, 1) * 255).astype(np.uint8))
-    if art == 'verwischt' or seed % 2:         # das Gesicht ist quer verwischt
-        a = np.asarray(im).astype(float); s = np.zeros_like(a); 
+def sm(a, b, k):
+    h = np.clip(.5 + .5 * (b - a) / k, 0, 1); return b * (1 - h) + a * h - k * h * (1 - h)
+def kopf_sdf(P, art):
+    """Kopf und Schultern als Abstandsfunktion (Meter, Gesicht zeigt nach +z). Rueckgabe Abstand und Stoff: 0 Haut 1 Haar 2 Rock 3 Kragen 4 Auge 5 Lippe"""
+    x, y, z = P[..., 0], P[..., 1], P[..., 2]; ax = np.abs(x); frau = art == 'frau'
+    def el(X, cx, cy, cz, a, b, c): q = np.sqrt(((X - cx) / a) ** 2 + ((y - cy) / b) ** 2 + ((z - cz) / c) ** 2); return (q - 1) * min(a, b, c)
+    def ka(X, a, b, ra, rb):
+        a, b = np.array(a), np.array(b); d = b - a; t = np.clip(((X - a[0]) * d[0] + (y - a[1]) * d[1] + (z - a[2]) * d[2]) / (d @ d), 0, 1); return np.sqrt((X - a[0] - t * d[0]) ** 2 + (y - a[1] - t * d[1]) ** 2 + (z - a[2] - t * d[2]) ** 2) - (ra + (rb - ra) * t)
+    h = el(x, 0, .035, -.012, .076, .098, .094); h = sm(h, el(x, 0, -.05, .026, .050 if frau else .056, .062, .056), .045); h = sm(h, el(ax, .043, -.012, .052, .024, .022, .022), .03)
+    h = sm(h, ka(ax, (.010, .031, .080), (.048, .034, .062), .009, .008), .018); h = sm(h, ka(x, (0, -.099, .058), (0, -.094, .066), .015, .013), .03)
+    h = -sm(-h, el(ax, .031, .012, .100, .017, .013, .020), .014)
+    h = sm(h, ka(x, (0, .022, .079), (0, -.020, .104), .0075, .0105), .012); h = sm(h, el(ax, .0115, -.025, .091, .0075, .0065, .009), .008)
+    h = sm(h, el(ax, .081, .000, -.006, .010, .027, .017), .008); lid = np.maximum(el(ax, .031, .012, .0665, .0172, .0172, .0172), .0155 + .0 * y - (y - .0) * 1.0); h = sm(h, lid, .004)
+    lip = np.minimum(ka(ax, (0, -.0535, .0905), (.021, -.0565, .077), .0048, .002), ka(ax, (0, -.0615, .089), (.018, -.0585, .078), .0058, .002)); h = sm(h, lip + .002, .008)
+    n = ka(x, (0, -.07, -.022), (0, -.19, -.03), .043 if frau else .053, .05); h = sm(h, n, .025)
+    D = [h]; auge = el(ax, .031, .012, .0665, .0157, .0157, .0157)
+    if frau: hr = np.maximum(sm(el(x, 0, .052, -.030, .088, .098, .096), el(x, 0, .02, -.105, .045, .045, .042), .03), z - .058 + 1.5 * np.maximum(.095 - y, 0) - 9 * np.maximum(ax - .058, 0)); hr = np.minimum(hr, np.maximum(el(ax, .078, .015, -.01, .017, .062, .048), -.03 - y))
+    else: hr = np.maximum(el(x, 0, .046, -.018, .083, .100, .099), z - .040 - 2.2 * np.maximum(y - .098, 0) + 1.8 * np.maximum(.085 - y, 0)); hr = np.minimum(hr, np.maximum(el(ax, .078, .01, -.012, .010, .05, .03), .0))
+    if art == 'bart': hr = np.minimum(hr, ka(ax, (.002, -.043, .094), (.036, -.058, .070), .0075, .0035)); hr = np.minimum(hr, el(x, 0, -.108, .060, .017, .026, .016))
+    if not frau: hr = np.minimum(hr, ka(ax, (.017, .0335, .0935), (.045, .036, .076), .0032, .002))
+    else: hr = np.minimum(hr, ka(ax, (.017, .0335, .0925), (.045, .036, .076), .0018, .001))
+    ro = sm(el(x, 0, -.36, -.05, .215 if not frau else .18, .165, .105), ka(ax, (.05, -.185, -.04), (.17, -.25, -.05), .035, .05), .05)
+    ro = sm(ro, np.maximum(np.sqrt((x / (.20 if not frau else .165)) ** 2 + ((z + .05) / .10) ** 2) * .10 - .10, y + .32), .06); ro = ro + .0011 * np.sin(x * 60 + np.sin(y * 17) * 2.2) * glatt(-.2, -.3, y)
+    kr = np.maximum(np.abs(ka(x, (0, -.150, -.022), (0, -.205, -.012), .058, .070)) - .005, np.maximum(y + .145 + .35 * np.maximum(z, 0), -.215 - y))
+    if not frau: kr = np.minimum(kr, np.maximum(el(x, 0, -.24, .045, .032 * 1.0, .06, .018), -.32 - y))
+    A = np.stack([h, hr, ro, kr, auge, np.where(lip < h + .0035, h - 1e-4, 9.)], -1); k = A.argmin(-1); return A.min(-1), k
+def portrait(seed, haut, rock, grund, kragen, art, haar='#3b332b', gier=.45):
+    W, H = 256, 340; r = rng(seed); y, x = np.mgrid[0:H, 0:W]; u, v = (x / W - .5) * .50, .185 - y / H * .50 * H / W; ca, sa = math.cos(gier), math.sin(gier)
+    o = np.stack([u, v, np.full_like(u, .5)], -1); d = np.stack([u * .18, v * .18, np.full_like(u, -1.)], -1); d /= np.linalg.norm(d, axis=-1, keepdims=True)
+    def sdf(P): Q = P.copy(); ob = glatt(-.20, -.12, P[..., 1])[..., None]; dr = np.stack([P[..., 0] * ca - P[..., 2] * sa, P[..., 1], P[..., 0] * sa + P[..., 2] * ca], -1); g2 = gier * .4; du = np.stack([P[..., 0] * math.cos(g2) - P[..., 2] * math.sin(g2), P[..., 1], P[..., 0] * math.sin(g2) + P[..., 2] * math.cos(g2)], -1); return kopf_sdf(dr * ob + du * (1 - ob), art)
+    t = np.zeros((H, W)); 
+    for _ in range(60): D, k = sdf(o + d * t[..., None]); t = np.minimum(t + D * .7, 1.2)
+    P = o + d * t[..., None]; D, k = sdf(P); da = (D < .004) & (t < 1.1); e = .0012
+    N = np.stack([sdf(P + np.eye(3)[i] * e)[0] - sdf(P - np.eye(3)[i] * e)[0] for i in range(3)], -1); N /= np.linalg.norm(N, axis=-1, keepdims=True) + 1e-9
+    L = np.array([-.62, .52, .60]); L /= np.linalg.norm(L); s = np.ones((H, W)); q = np.full((H, W), .012)
+    for _ in range(22): h = sdf(P + N * .003 + L * q[..., None])[0]; s = np.minimum(s, np.clip(h * 14 / q, 0, 1)); q += np.clip(h, .004, .03)
+    diff = np.clip(N @ L, 0, 1) * (.15 + .85 * s); auf = np.clip(N[..., 1] * .5 + .5, 0, 1); gegen = np.clip(N @ np.array([.8, .1, .2]), 0, 1); glanz = np.clip(N @ ((L + [0, 0, 1]) / np.linalg.norm(L + [0, 0, 1])), 0, 1)
+    F = np.stack([rgb(haut), rgb(haar), rgb(rock), rgb(kragen), rgb('#d8d0c0'), rgb(haut) * np.array([.86, .52, .48])]) ** 2.2; c = F[k]
+    # Iris dort, wo der Blick den Betrachter trifft
+    iris = (k == 4) * glatt(.86, .90, N @ np.array([0, .02, 1.])); c = mix(c, rgb('#2a2018') ** 2.2, iris * .95); c = mix(c, c * np.array([1.25, .78, .68]), (k == 0) * np.clip(1 - np.abs(P[..., 1] + .012) / .03, 0, 1) * .45)
+    f = c * (diff[..., None] * np.array([1.5, 1.25, .92]) + (auf * .10 + .03)[..., None] * np.array([.8, .9, 1.]) + (gegen * .12)[..., None] * np.array([1., .7, .5])) + ((glanz ** 26 * s * np.where(k == 4, .9, np.where(k == 1, .12, .07))))[..., None]
+    g = rgb(grund) ** 2.2 * (.12 + .75 * np.exp(-(((u + .06) / .15) ** 2 + ((v - .02) / .19) ** 2)))[..., None] * (.8 + .5 * fbm(1024, 6, 5, seed)[:H, :W, None]); f = np.where(da[..., None], f, g); f = (f / (f + .55) * 1.55); c = np.clip(f, 0, 1) ** (1 / 2.2)
+    im = Image.fromarray((c * 255).astype(np.uint8)).resize((W * 2, H * 2), Image.LANCZOS)
+    if art == 'verwischt':         # das Gesicht ist quer verwischt
+        a = np.asarray(im).astype(float); s = np.zeros_like(a); y, x = np.mgrid[0:H * 2, 0:W * 2]
         for k in range(-34, 35): s += np.roll(np.roll(a, k, 1), int(abs(k) * .35), 0)
-        s /= 69; m = np.exp(-((u / .12) ** 2 + ((v - .37) / .10) ** 2) ** 2)[..., None]; im = Image.fromarray((a * (1 - m) + s * m).astype(np.uint8))
-    return malen(im, seed).resize((256, 340), Image.LANCZOS)
+        s /= 69; m = np.exp(-(((x / 512 - .5) / .16) ** 2 + ((y / 680 - .36) / .12) ** 2) ** 2)[..., None]; im = Image.fromarray((a * (1 - m) + s * m).astype(np.uint8))
+    fein = np.asarray(im.resize((256, 340), Image.LANCZOS)).astype(float); grob = np.asarray(malen(im, seed).resize((256, 340), Image.LANCZOS)).astype(float); m = .55 * np.exp(-((np.mgrid[0:340, 0:256][1] / 256 - .5) / .2) ** 2 - ((np.mgrid[0:340, 0:256][0] / 340 - .37) / .16) ** 2)[..., None]
+    return Image.fromarray(np.clip(grob * (1 - m) + fein * m, 0, 255).astype(np.uint8))
 
 def landschaft(seed, art):
     W, H = 341 * 2, 256 * 2; y, x = np.mgrid[0:H, 0:W]; u, v = x / W, y / H; N = 1024
@@ -461,6 +489,8 @@ def landschaft(seed, art):
         ha = (np.abs(u - .55) < .13) & (v > .36) & (v < .60); da = (v > .28) & (v < .36) & (np.abs(u - .55) < .15 * (v - .24) / .12); c = mix(c, rgb('#15140f'), (ha | da) * 1.)
         for i in range(5):
             for j in range(2): f = (np.abs(u - .45 - i * .05) < .008) & (np.abs(v - .42 - j * .09) < .022); c = mix(c, rgb('#d79a3c') if (i + j) % 3 else rgb('#3a2c18'), f * 1.)
+        for uu, hh in ((.08, .30), (.15, .22), (.21, .27), (.80, .24), (.87, .33), (.94, .26)): c = mix(c, rgb('#141a14'), glatt(0, .012, (v - (.60 - hh)) * .20 * (1 + .35 * np.sin(v * 130)) - np.abs(u - uu)) * (v < .66) * 1.)
+        c = mix(c, rgb('#efe6c4'), glatt(0, .008, .042 - np.sqrt(((u - .27) * W / H) ** 2 + (v - .17) ** 2))); c = mix(c, rgb('#8a7c5c'), (np.abs(u - .55 - .10 * np.sin((v - .6) * 9)) < .012 + .10 * (v - .6)) * (v > .60) * .8)
     elif art == 'see':
         c = verlauf(W, H, '#3a3d3a', '#17201f'); c = mix(c, rgb('#8a8466'), np.exp(-((v - .42) / .1) ** 2 - ((u - .4) / .3) ** 2) * .9)
         c = mix(c, rgb('#10140f'), ((v > .40 - .10 * n) & (v < .48)) * 1.); c = mix(c, rgb('#5d5e4d'), (v > .48) * n2 * .5)
@@ -470,6 +500,9 @@ def landschaft(seed, art):
         for (a, b, rr, f) in ((.38, .58, .1, '#7c2a1c'), (.52, .6, .085, '#8a6a26'), (.62, .56, .09, '#41502a'), (.47, .47, .075, '#6b1f1a')):
             d = np.sqrt(((u - a) * W / H) ** 2 + (v - b) ** 2) / rr; c = mix(c, rgb(f) * np.clip(1.2 - .9 * np.sqrt(((u - a + .02) * W / H) ** 2 + (v - b + .03) ** 2) / rr, .1, 1.3)[..., None], d < 1)
         c = mix(c, rgb('#b5ab8f'), np.exp(-((u - .8) / .045) ** 2) * (v > .3) * (v < .7) * .7)
+    l = np.clip(c, 0, 1) ** 2.2
+    for _ in range(6): l = l * (.16 / np.clip(l / (1 + .5 * l), 0, 1).mean()) ** .8
+    c = np.clip(l / (1 + .5 * l), 0, 1) ** (1 / 2.2)
     return malen(Image.fromarray((np.clip(c, 0, 1) * 255).astype(np.uint8)), seed).resize((341, 256), Image.LANCZOS)
 
 def plakat(titel, zeilen, seed, W=256, H=424):
@@ -492,8 +525,8 @@ def plakat(titel, zeilen, seed, W=256, H=424):
 
 def bilder():
     N = 1024; at = Image.new('RGB', (N, N), '#111')
-    for i, (h, r, g, k, art) in enumerate((('#c49a72', '#1d1a18', '#4a3a26', '#c9c1b0', 'mann'), ('#c9a380', '#3a1d20', '#3d3527', '#b7a98c', 'frau'), ('#b98f69', '#22262c', '#40301f', '#cfc8b8', 'verwischt'), ('#c39c7a', '#1c2420', '#38372c', '#c2b8a0', 'frau'))):
-        at.paste(portrait(300 + i, h, r, g, k, art), (i * 256, 0))
+    for i, (h, r, g, k, art, ha, gi) in enumerate((('#d0a27c', '#3a3430', '#8a6a42', '#ded6c4', 'bart', '#8a8278', .42), ('#d8b090', '#5e2229', '#6d6048', '#d8cba8', 'frau', '#4a2c1a', -.40), ('#c89c74', '#2c3646', '#7a5c38', '#ded6c4', 'verwischt', '#4a3a2c', .30), ('#d6ae8c', '#23443a', '#626450', '#d8cdb0', 'frau', '#2c2019', .48))):
+        at.paste(portrait(300 + i, h, r, g, k, art, ha, gi), (i * 256, 0))
     for i, a in enumerate(('haus', 'see', 'stillleben')): at.paste(landschaft(320 + i * 7, a), (i * 341, 342))
     P = (('KURORDNUNG', ['*Nachtruhe', '20 Uhr 15', '', 'Das Sprechen', 'im Dauerschlafsaal', 'ist untersagt.', '', 'Die Direktion']),
          ('BADEHAUS', ['*Schwimmhalle', 'täglich 7 – 19 Uhr', '', 'Beckentiefe 1,30 m', 'Quellwasser 34 °C', '', 'Nur mit Badeaufsicht', '']),

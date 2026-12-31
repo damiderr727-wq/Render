@@ -152,7 +152,7 @@ export class Netz {
   kugel(x, y, z, r, seg = 12, ry = r, von = 0, bis = 1) { const k = max(4, seg >> 1), p = []; for (let i = 0; i <= k; i++) { const a = -PI / 2 + PI * (von + (bis - von) * i / k); p.push([max(1e-4, r * cos(a)), ry * sin(a)]); } this.dreh(x, y, z, p, seg); }
   // Rohr entlang von Punkten, weich; r Zahl oder Funktion t->r
   rohr(pts, r = .02, seg = 8, { glatt = 4, zu = 0, enden = 1 } = {}) {
-    const S = STOFFE[this.stoffName], e = this.E(); this.neu(); let q = pts;
+    const S = STOFFE[this.stoffName], e = this.E(); this.neu(); let q = zu && glatt <= 1 ? [...pts, pts[0]] : pts;
     if (glatt > 1 && pts.length > 2) { q = []; const n = pts.length, g = i => zu ? pts[(i + n) % n] : pts[min(n - 1, max(0, i))];
       for (let i = 0; i < (zu ? n : n - 1); i++) for (let k = 0; k < glatt; k++) { const t = k / glatt, [a, b, c, d] = [g(i - 1), g(i), g(i + 1), g(i + 2)]; q.push([0, 1, 2].map(j => .5 * (2 * b[j] + (c[j] - a[j]) * t + (2 * a[j] - 5 * b[j] + 4 * c[j] - d[j]) * t * t + (3 * b[j] - a[j] - 3 * c[j] + d[j]) * t * t * t))); }
       if (!zu) q.push(pts[n - 1]); else q.push(q[0]); }

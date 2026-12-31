@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Erzeugt alle Texturen des Spiels nach web/tex/.
+"""Erzeugt die gerechneten Texturen des Spiels nach web/tex/: Gemaelde, Buchruecken, Marmor,
+Messing, Kohle, Wald und Regen. Alles andere kommt aus Fotoscans, siehe scans.py und modelle.py.
 
 Je Material zwei Bilder:  <name>.jpg   Farbe (sRGB)
                           <name>_n.jpg R,G = Normale, B = Rauheit
@@ -74,307 +75,35 @@ def speichern(name, alb, h=None, rau=.7, staerke=2., q=88):
     FARBEN[name] = [round(float(v), 4) for v in lin.reshape(-1, 3).mean(0)]
     print(f'{name:14s} {alb.shape[0]}  Mittel sRGB {alb.mean():.2f}')
 
-# ---------------------------------------------------------------- Holz
-def holzbild(N, seed, hell, dunkel, laengs=2, quer=22, ringe=5.):
-    """Maserung laengs der x-Achse, kachelbar."""
-    w = fbm(N, laengs, 4, seed, fy=5)
-    ast = np.zeros((N, N))
-    y, x = np.mgrid[0:N, 0:N] / N
-    r = rng(seed)
-    for _ in range(2):
-        cy, cx = r.random(2)
-        dy = (y - cy + .5) % 1 - .5; dx = (x - cx + .5) % 1 - .5
-        ast += np.exp(-((dx / .11)**2 + (dy / .035)**2)) * r.uniform(.5, 1)
-    v = y * quer / ringe + w * 1.9 + ast * 1.1
-    ring = .5 + .5 * np.sin(v * 2 * np.pi)
-    ring = ring ** 1.6
-    faser = fbm(N, 6, 3, seed + 5, fy=180)
-    poren = glatt(.72, .86, fbm(N, 16, 2, seed + 9, fy=256))
-    ton = np.clip(.52 * ring + .38 * faser + .25 * fbm(N, 2, 3, seed + 3) - .1, 0, 1)
-    c = mix(rgb(dunkel), rgb(hell), ton)
-    c = c * (1 - .38 * poren[..., None])
-    return c, .5 * faser + .35 * ring - .7 * poren, ton
-
-def dielen(N=1024, seed=1, n=8, hell='#8a6240', dunkel='#4a2f1c', name='dielen'):
-    c = np.zeros((N, N, 3)); h = np.zeros((N, N)); rau = np.zeros((N, N))
-    b = N // n; r = rng(seed)
-    quellen = [holzbild(N, seed + 10 * k, hell, dunkel) for k in range(4)]
-    for i in range(n):
-        q, qh, _ = quellen[r.integers(4)]
-        sx, sy = r.integers(0, N, 2)
-        streif = np.roll(q, (sy, sx), (0, 1))[:b] * r.uniform(.72, 1.18) * np.array([1, r.uniform(.95, 1.04), r.uniform(.9, 1.06)])
-        sh = np.roll(qh, (sy, sx), (0, 1))[:b].copy()
-        stoss = r.integers(0, N)
-        y, x = np.mgrid[0:b, 0:N]
-        dx = np.abs((x - stoss + N // 2) % N - N // 2)
-        streif = np.where((((x - stoss) % N) > N * r.uniform(.4, .6))[..., None], streif * r.uniform(.8, 1.15), streif)
-        kante = np.minimum(np.minimum(y, b - 1 - y) / 3.2, np.maximum(dx - .5, 0) / 2.5)
-        k = np.clip(kante, 0, 1)
-        streif = streif * (.18 + .82 * k[..., None])
-        nagel = sum(np.exp(-(((x - stoss - s) % N - 0) ** 2 + (y - yy) ** 2) / 9.) for s in (14, N - 14) for yy in (b * .22, b * .78))
-        streif = streif * (1 - .7 * np.clip(nagel, 0, 1)[..., None])
-        c[i*b:(i+1)*b] = streif; h[i*b:(i+1)*b] = sh * .35 + 1.8 * np.sqrt(k)
-    lauf = fbm(N, 3, 5, seed + 77)
-    c *= (.78 + .4 * lauf)[..., None]
-    schmutz = glatt(.55, .85, fbm(N, 5, 5, seed + 88))
-    c = mix(c, c * .5, schmutz * .5)
-    rau = .42 + .35 * schmutz + .15 * lauf
-    speichern(name, c, h, rau, 1.6)
-
-def parkett(N=1024):
-    """Fischgraet: Zelle (cx,cy), k=(cx-cy) mod 8. k<4 liegt quer, sonst laengs."""
-    seed = 5
-    q = [holzbild(N, seed + 13 * k, '#a87846', '#63401f') for k in range(4)]
-    B = N // 8; L = B * 4
-    Y, X = np.mgrid[0:N, 0:N]; cx, cy = X // B, Y // B; k = (cx - cy) % 8
-    quer = k < 4
-    u = np.where(quer, k * B + X % B, (7 - k) * B + Y % B); v = np.where(quer, Y % B, X % B)
-    ax = np.where(quer, (cx - k) % 8, cx); ay = np.where(quer, cy, (cy - (7 - k)) % 8); nr = (ax * 8 + ay) * 2 + quer
-    r = rng(3); wahl = r.integers(0, 4, 128); vx, vy = r.integers(0, N, 128), r.integers(0, N, 128); ton = r.uniform(.82, 1.12, (128, 1)) * np.stack([np.ones(128), r.uniform(.94, 1.03, 128), r.uniform(.86, 1.05, 128)], 1)
-    C = np.stack([a[0] for a in q]); H = np.stack([a[1] for a in q])
-    ii, jj = (v + vy[nr]) % N, (u + vx[nr]) % N
-    e = np.clip(np.minimum(np.minimum(u, L - 1 - u), np.minimum(v, B - 1 - v)) / 2.6, 0, 1)
-    c = C[wahl[nr], ii, jj] * ton[nr] * (.25 + .75 * e[..., None]); h = H[wahl[nr], ii, jj] * .25 + 1.5 * np.sqrt(e)
-    lauf = fbm(N, 3, 5, 71); stumpf = glatt(.5, .8, fbm(N, 6, 5, 72))
-    c *= (.8 + .36 * lauf)[..., None]; c = mix(c, c * .62, stumpf * .45)
-    speichern('parkett', c, h, .24 + .42 * stumpf + .1 * lauf, 1.3)
-
-def holz():
-    N = 512
-    c, h, t = holzbild(N, 41, '#7a4c2a', '#35200f', quer=16)
-    k = glatt(.6, .9, fbm(N, 7, 5, 43))
-    speichern('holz', mix(c, c * .55, k * .5), h * .8, .36 + .3 * k + .1 * (1 - t), 1.2)
-    c, h, t = holzbild(N, 61, '#b9a684', '#7d6a4c', quer=14)
-    speichern('holz_hell', mix(c, c * .6, k * .5), h, .55 + .3 * k, 1.6)
-
-def taefelung(N=1024):
-    """Kassette, eine Kachel = ein Feld"""
-    c, hh, t = holzbild(N, 81, '#74492a', '#3a2312', quer=18)
-    c = np.rot90(c).copy(); hh = np.rot90(hh).copy()
-    y, x = np.mgrid[0:N, 0:N] / N
-    d = np.minimum(np.minimum(x, 1 - x) - .13, np.minimum(y - .10, .90 - y))   # >0 im Feld
-    prof = np.where(d < 0, 1., 0.)
-    prof = np.where((d >= 0) & (d < .022), 1 - d / .022 * .9, prof)
-    prof = np.where((d >= .022) & (d < .05), .1 + .1 * np.sin((d - .022) / .028 * np.pi), prof)
-    prof = np.where((d >= .05) & (d < .13), .1 + (d - .05) / .08 * .75, prof)
-    prof = np.where(d >= .13, .85, prof)
-    prof = blur(prof, 1.1)
-    fuge = np.minimum(np.abs(x - .0), np.abs(1 - x)) < .003
-    ao = np.clip(1 - 2.2 * (blur(prof, 9) - prof), .25, 1.1)
-    c = c * ao[..., None]; c[fuge] *= .35
-    s = fbm(N, 5, 5, 83); c = mix(c, c * .55, glatt(.6, .95, s + .35 * (y - .5)) * .7)
-    speichern('taefelung', c, prof * 26 + hh * .8, .34 + .3 * s, .8)
-
-# ---------------------------------------------------------------- Tapeten
-def ogee(t):  # 0..1 -> halbe Breite 0..1 mit Spitzen
-    return np.sin(np.pi * t) ** 1.35
-
-def damast(N=1024):
-    S = 2; M = N * S
-    def motiv(d, cx, cy, H, W):
-        pts = []
-        def poly(p): d.polygon([(cx + a * W, cy - b * H) for a, b in p], fill=255)
-        def blatt(x0, y0, wink, L, B, kr=0.):
-            ca, sa = math.cos(wink), math.sin(wink); l, r = [], []
-            for i in range(25):
-                t = i / 24; w = B * math.sin(math.pi * t ** .8) * (1 - .25 * t)
-                bx = kr * t * t * L; px = t * L
-                for s, li in ((1, l), (-1, r)):
-                    a = bx + s * w; li.append((x0 + a * ca + px * sa, y0 - a * sa + px * ca))
-            poly(l + r[::-1])
-        for s in (-1, 1):
-            for w, L, B, k in ((0.0, .30, .032, 0), (.42, .27, .030, .25), (.82, .23, .028, .35), (1.22, .19, .026, .5), (1.75, .15, .022, .7)):
-                blatt(0, .06, s * w, L, B, s * k)
-            blatt(0, -.02, s * 2.35, .2, .03, s * .9); blatt(0, -.06, s * 2.85, .24, .026, s * .55)
-            # Volute
-            q = []
-            for i in range(60):
-                a = i / 59 * 3.6 * math.pi; rr = .10 * math.exp(-a * .17)
-                q.append((s * (.155 - rr * math.cos(a)), -.15 + rr * math.sin(a)))
-            d.line([(cx + a * W, cy - b * H) for a, b in q], fill=255, width=int(7 * S))
-            blatt(s * .03, -.22, s * .55, .15, .02, s * .6)
-        blatt(0, -.18, math.pi, .16, .03)
-        d.ellipse([cx - .028 * W, cy - .06 * H - .028 * W, cx + .028 * W, cy - .06 * H + .028 * W], fill=0)
-        for i in range(7):
-            a = i / 7 * 2 * math.pi; rr = .062
-            d.ellipse([cx + rr * W * math.cos(a) - 7*S, cy - .06 * H + rr * W * math.sin(a) - 7*S, cx + rr * W * math.cos(a) + 7*S, cy - .06 * H + rr * W * math.sin(a) + 7*S], fill=255)
-    im = Image.new('L', (M, M), 0); d = ImageDraw.Draw(im)
-    W, H = M / 2, M / 1      # Rapport: 2 breit, halb versetzt
-    for i in range(-1, 4):
-        for j in range(-1, 3):
-            motiv(d, i * W / 1 + W / 2, j * H + (H / 2 if i % 2 else 0) + H * .25, H * .92, W * 1.3)
-    # Ogee-Baender mit Perlen
-    for i in range(-1, 4):
-        for s in (-1, 1):
-            for vs in (0, .5):
-                p = []
-                for k in range(200):
-                    t = k / 199; x = i * W + W / 2 + s * ogee(t) * W * .5; y = (t + vs + (.5 if i % 2 else 0) - .25) * H
-                    p.append((x, y))
-                for yy in (-H, 0, H):
-                    pp = [(a, b + yy) for a, b in p]
-                    if vs == 0:
-                        d.line(pp, fill=255, width=int(5 * S)); d.line([(a + s * 11 * S, b) for a, b in pp], fill=170, width=int(2 * S))
-    m = np.asarray(im.resize((N, N), Image.LANCZOS)) / 255.
-    m = np.maximum(m, 0)
-    return m
-
-def tapeten():
-    N = 1024
-    m = damast(N)
-    alt = fbm(N, 3, 6, 101); fl = glatt(.62, .9, fbm(N, 4, 6, 102)); web = fbm(N, 256, 1, 103, fy=512)
-    streif = .5 + .5 * np.sin(np.arange(N) / N * 2 * np.pi * 128)[None, :]
-    grund = mix(rgb('#a59a86'), rgb('#8d826e'), alt)
-    c = mix(grund, mix(rgb('#d9cba8'), rgb('#bfb08c'), alt), m * .82)
-    c = c * (.93 + .09 * web)[..., None] * (1 - .05 * streif * (1 - m))[..., None]
-    c = mix(c, c * np.array([.68, .60, .47]), fl * .6)
-    ab = glatt(.80, .84, fbm(N, 6, 6, 104, gain=.62)); c = mix(c, rgb('#b8ae9c'), ab * .55)
-    speichern('tapete', c, blur(m, .8) * 1.6 + web * .12 - ab * 1.5, .62 - .22 * m + .2 * fl, 1.1)
-    N = 512
-    x = np.arange(N) / N; y = np.arange(N) / N
-    s = (glatt(.02, .04, x % .25) * (1 - glatt(.12, .14, x % .25)))[None, :] * np.ones((N, 1))
-    l = (np.exp(-((x % .25 - .19) / .004) ** 2) + np.exp(-((x % .25 - .205) / .003) ** 2))[None, :] * np.ones((N, 1))
-    alt = fbm(N, 3, 6, 111); fl = glatt(.6, .92, fbm(N, 4, 6, 112))
-    c = mix(mix(rgb('#b5ab96'), rgb('#9c927d'), alt), rgb('#d4c8ab'), s * .6 + l * .5)
-    c = mix(c, c * np.array([.66, .58, .46]), fl * .6)
-    speichern('tapete_streif', c, (s + l) * .5 + .15 * fbm(N, 200, 1, 113), .66 + .15 * fl, 1.1)
-
 def risse(N, n, seed, breite=.006):
     d1, d2, _ = worley(N, n, seed)
     ver = fbm(N, 6, 5, seed + 1)
     k = 1 - glatt(0, breite, (d2 - d1) + .02 * (ver - .5))
     return k * glatt(.45, .62, fbm(N, 3, 4, seed + 2))
 
-def putz():
+# ---------------------------------------------------------------- Stein
+
+def marmor(N=1024):
+    y, x = np.mgrid[0:N, 0:N] / N; seed = 151
+    w1, w2 = fbm(N, 4, 6, seed), fbm(N, 4, 6, seed + 1)
+    v = np.abs(np.sin((x * 3 + y * 2 + w1 * 2.6) * 2 * np.pi * .5)); v2 = np.abs(np.sin((y * 4 - x * 2 + w2 * 3) * np.pi))
+    c = mix(mix(rgb('#cfc8ba'), rgb('#a89f8e'), fbm(N, 3, 6, seed + 2)), rgb('#6f675b'), (1 - glatt(0, .10, v)) * .6 + (1 - glatt(0, .05, v2)) * .35); n = 512
+    speichern('marmor', np.asarray(Image.fromarray((c * 255).astype(np.uint8)).resize((n, n), Image.LANCZOS)) / 255., None, .16 + .2 * fbm(n, 5, 4, 159))
+
+def kohle():
     N = 512
-    a, b = fbm(N, 4, 6, 121), fbm(N, 40, 3, 122)
-    k = risse(N, 34, 123, .0035) * .22; fl = glatt(.55, .95, fbm(N, 3, 6, 125))
-    ab = glatt(.74, .77, fbm(N, 5, 6, 127, gain=.6))
-    c = mix(rgb('#c3bcae'), rgb('#a49c8c'), a); c = mix(c, c * np.array([.72, .64, .50]), fl * .55)
-    c = mix(c, rgb('#857a6a') * (.8 + .4 * b[..., None]), ab * .85); c *= (1 - .55 * k)[..., None]
-    speichern('putz', c, a * .8 + b * .5 - ab * 2.6 - k * .7, .82 + .1 * b, 1.3)
-
-def beton():
-    N = 512
-    a, b = fbm(N, 4, 6, 131), fbm(N, 64, 2, 132); k = risse(N, 14, 133, .006)
-    y, x = np.mgrid[0:N, 0:N] / N
-    schal = 1 - glatt(0, .008, np.abs((y * 4) % 1 - .5) / 4 * 1.)
-    nass = glatt(.5, .85, fbm(N, 6, 5, 135, fy=2))
-    d1, _, _ = worley(N, 260, 137); loch = 1 - glatt(.004, .011, d1 * (1 + b))
-    c = mix(rgb('#8c8980'), rgb('#6a665d'), a) * (.88 + .2 * b)[..., None]
-    c = mix(c, c * np.array([.55, .56, .52]), nass * .7); c *= (1 - .45 * k - .5 * loch - .3 * schal)[..., None]
-    speichern('beton', c, a + .5 * b - 2 * k - 1.8 * loch - 1.2 * schal, .9 - .5 * nass, 1.5)
-
-def ziegel():
-    N = 512; r = rng(141); H, W = 8, 4
-    y, x = np.mgrid[0:N, 0:N] / N; ver = fbm(N, 20, 3, 142) - .5; ver2 = fbm(N, 20, 3, 143) - .5
-    yy = y * H + ver * .10; rei = np.floor(yy).astype(int) % H
-    xx = x * W + (rei % 2) * .5 + ver2 * .06; sp = np.floor(xx).astype(int) % W
-    fy, fx = yy % 1, xx % 1
-    d = np.minimum(np.minimum(fy, 1 - fy) / H, np.minimum(fx, 1 - fx) / W)
-    st = glatt(.008, .017, d + .004 * ver)
-    ton = r.random((H, W, 3)); t = ton[rei, sp]
-    a, b = fbm(N, 8, 5, 144), fbm(N, 60, 2, 145)
-    c = mix(rgb('#7e4331'), rgb('#4d2a21'), t[..., 0]) * (.75 + .5 * a)[..., None] * (.85 + .3 * b)[..., None]
-    russ = glatt(.5, .9, fbm(N, 3, 5, 146)); c = mix(c, c * .4, russ * .7)
-    c = mix(rgb('#7b7468') * (.6 + .5 * b[..., None]), c, st)
-    speichern('ziegel', c, st * 3 + a * .9 + b * .6 + t[..., 1] * .5, .88, 1.4)
-
-# ---------------------------------------------------------------- Fliesen und Stein
-def fliesen(name, n, hell, dunkel, fuge, seed, rauf=.12, versatz=False, bruch=.06, N=512, br=1):
-    r = rng(seed); y, x = np.mgrid[0:N, 0:N] / N
-    yy = y * n; ri = np.floor(yy).astype(int) % n
-    xx = x * n / br + (.5 * (ri % 2) if versatz else 0); ci = np.floor(xx).astype(int) % (n // br)
-    fy, fx = yy % 1, xx % 1
-    d = np.minimum(np.minimum(fy, 1 - fy), np.minimum(fx, 1 - fx) * br)
-    st = glatt(.025, .07, d); kissen = glatt(.02, .22, d)
-    z = r.random((n, n // br, 4))[ri, ci]
-    a = fbm(N, 6, 5, seed + 1); krak = risse(N, 420, seed + 2, .004)
-    c = mix(rgb(hell), rgb(dunkel), np.clip(z[..., 0] * .55 + .45 * a, 0, 1))
-    weg = (z[..., 1] < bruch).astype(float); dreck = glatt(.45, .9, fbm(N, 4, 6, seed + 3))
-    c = mix(c, c * np.array([.62, .55, .42]), dreck * .55); c *= (1 - .28 * krak * (1 - weg))[..., None]
-    f = rgb(fuge) * (.55 + .6 * a[..., None]); c = mix(f, c, st); c = mix(c, f * 1.1, weg * .9)
-    kipp = (z[..., 2] - .5) * fx * 1.4 + (z[..., 3] - .5) * fy * 1.4
-    h = st * 1.4 + kissen * .9 + kipp * st - weg * st * 2.2 + .12 * a
-    speichern(name, c, h, rauf + .5 * (1 - st) + .32 * dreck + .5 * weg, 1.5)
-
-def schach(N=1024):
-    y, x = np.mgrid[0:N, 0:N] / N
-    def marm(seed, hell, dunkel, ader):
-        w1, w2 = fbm(N, 4, 6, seed), fbm(N, 4, 6, seed + 1)
-        v = np.abs(np.sin((x * 3 + y * 2 + w1 * 2.6) * 2 * np.pi * .5)); v2 = np.abs(np.sin((y * 4 - x * 2 + w2 * 3) * np.pi))
-        c = mix(rgb(hell), rgb(dunkel), fbm(N, 3, 6, seed + 2))
-        return mix(c, rgb(ader), (1 - glatt(0, .10, v)) * .6 + (1 - glatt(0, .05, v2)) * .35)
-    A = marm(151, '#cfc8ba', '#a89f8e', '#6f675b'); B = marm(155, '#34302c', '#1b1917', '#7d7467')
-    g = ((np.floor(x * 4) + np.floor(y * 4)) % 2)
-    fx, fy = (x * 4) % 1, (y * 4) % 1; d = np.minimum(np.minimum(fx, 1 - fx), np.minimum(fy, 1 - fy))
-    st = glatt(.006, .014, d); r = rng(5).random((4, 4)); z = r[(y * 4).astype(int) % 4, (x * 4).astype(int) % 4]
-    c = mix(A, B, g) * (.86 + .24 * z)[..., None]
-    kr = glatt(.5, .85, fbm(N, 5, 6, 158)); c = mix(c, c * .72 + .03, kr * .5); c = mix(rgb('#2a2620'), c, st)
-    speichern('schach', c, st * 1.2 + (z - .5) * (fx + fy) * .5, .10 + .38 * kr + .4 * (1 - st), 1.0)
-    N2 = 512
-    c = np.asarray(Image.fromarray((A * 255).astype(np.uint8)).resize((N2, N2), Image.LANCZOS)) / 255.
-    speichern('marmor', c, None, .16 + .2 * fbm(N2, 5, 4, 159))
-
-def steinplatten():
-    N = 512; n = 4
-    y, x = np.mgrid[0:N, 0:N] / N; v = fbm(N, 14, 3, 161) - .5
-    fy, fx = (y * n + v * .025) % 1, (x * n + v * .025) % 1
-    z = rng(7).random((n, n, 3))[(np.floor(y * n + v * .025).astype(int)) % n, (np.floor(x * n + v * .025).astype(int)) % n]
-    d = np.minimum(np.minimum(fx, 1 - fx), np.minimum(fy, 1 - fy)); st = glatt(.006, .024, d)
-    a, b = fbm(N, 8, 6, 162), fbm(N, 50, 2, 163)
-    c = mix(rgb('#7d776c'), rgb('#545048'), a * .6 + z[..., 0] * .4) * (.85 + .25 * b)[..., None]
-    nass = glatt(.5, .85, fbm(N, 4, 5, 164)); c = mix(c, c * .6, nass * .6); c = mix(rgb('#26231f'), c, st)
-    speichern('stein', c, st * 1.6 + a * 1.2 + b * .3 + (z[..., 1] - .5) * fx, .85 - .35 * nass, 1.2)
-
-def fels():
-    N = 512
-    a, b = fbm(N, 3, 7, 171, gain=.58), fbm(N, 24, 4, 172); d1, d2, i = worley(N, 34, 173)
-    k = glatt(0, .05, d2 - d1 + .05 * (b - .5)); z = rng(8).random(34)[i]
-    h = a * 5 + k * 2 + z * 2 + b
-    c = mix(rgb('#5d5a54'), rgb('#2f2e2c'), np.clip(1 - h / 8 + .1, 0, 1)); f = glatt(.6, .9, fbm(N, 5, 5, 174)); c = mix(c, rgb('#3d4a3a'), f * .5)
-    speichern('fels', c, h, .55 + .35 * b, 1.6)
-    r1, r2, _ = worley(N, 900, 175); s = glatt(0, .016, r1)
-    c = mix(rgb('#4d3b2a'), rgb('#2a2018'), fbm(N, 10, 5, 176)) * (1.25 - .5 * s)[..., None]
-    speichern('erde', c, (1 - s) * 2.4 + 2 * fbm(N, 20, 4, 177), .96, 1.4)
+    a, b = fbm(N, 3, 7, 171, gain=.58), fbm(N, 24, 4, 172); d1, d2, i = worley(N, 34, 173); z = rng(8).random(34)[i]
     kc = glatt(.0, .05, d2 - d1); K = mix(rgb('#1c1b18'), rgb('#3a3835'), z * .7 + .3 * b)
     speichern('kohle', K, kc * 3 + z * 4 * a + b, .35 + .4 * b, 1.6)
 
 # ---------------------------------------------------------------- Metall
-def metall():
+def messing():
     N = 512
-    a, b = fbm(N, 5, 6, 181), fbm(N, 80, 2, 182); rf = fbm(N, 9, 6, 183, gain=.68); ro = glatt(.62, .74, rf); kr = fbm(N, 3, 3, 184, fy=220)
-    rost = mix(rgb('#63391f'), rgb('#2f1d13'), .6 * b + .4 * a)
-    c = mix(mix(rgb('#4b4c4a'), rgb('#2e2f2e'), a), rost, ro)
-    speichern('eisen', c, -ro * .6 + b * ro * 1.6 + a * .5, .42 + .45 * ro + .12 * b, 1.4)
-    c = mix(mix(rgb('#8f9a8e'), rgb('#6d786c'), a), rost, ro * .9); kante = glatt(.58, .62, rf) - ro
-    c = mix(c, c * .75, np.clip(kante, 0, 1) * .6)
-    speichern('lack', c, -ro * 1.6 + b * ro * 1.4, .32 + .55 * ro, 1.4)
+    a, kr = fbm(N, 5, 6, 181), fbm(N, 3, 3, 184, fy=220)
     c = mix(rgb('#b8904a'), rgb('#7e5c28'), a) * (.86 + .22 * kr)[..., None]; an = glatt(.55, .9, fbm(N, 6, 6, 185)); c = mix(c, rgb('#4d3d20'), an * .7)
     speichern('messing', c, kr * .4, .26 + .36 * an + .1 * kr, .8)
-    ab = glatt(.80, .82, fbm(N, 9, 6, 187, gain=.6)); c = mix(mix(rgb('#d6d3c8'), rgb('#bdb8a8'), a), rgb('#33261c'), ab)
-    gl = glatt(.5, .95, fbm(N, 6, 5, 188, fy=2)); c = mix(c, c * np.array([.75, .66, .5]), gl * .55)
-    speichern('emaille', c, -ab * 1.8, .14 + .6 * ab + .2 * gl, 1.3)
 
-# ---------------------------------------------------------------- Stoff, Leder, Papier
-def stoffe():
-    N = 512; y, x = np.mgrid[0:N, 0:N] / N
-    w = .5 + .25 * np.sin(x * 2 * np.pi * 128) * np.sign(np.sin(y * 2 * np.pi * 64)) + .25 * np.sin(y * 2 * np.pi * 128)
-    a, f = fbm(N, 4, 6, 191), glatt(.5, .95, fbm(N, 3, 6, 192))
-    falte = fbm(N, 4, 4, 193, fy=9)
-    c = mix(rgb('#c9c1b0'), rgb('#aaa08d'), a) * (.86 + .16 * w)[..., None]; c = mix(c, c * np.array([.68, .57, .42]), f * .6)
-    speichern('leinen', c, falte * 5 + w * .5, .92, 1.2)
-    fl = fbm(N, 128, 2, 195, fy=40); st = fbm(N, 5, 5, 196)
-    c = np.ones((N, N, 3)) * .62 * (.62 + .4 * fl + .32 * st)[..., None]; speichern('samt', c, fl * 1.2 + st * 1.5, .86, 1.2)
-    d1, d2, _ = worley(N, 1500, 197); na = glatt(0, .012, d2 - d1); k = risse(N, 60, 198, .01); ab = glatt(.6, .9, st)
-    c = np.ones((N, N, 3)) * rgb('#a5988a') * (.55 + .35 * na + .25 * st)[..., None]; c = mix(c, rgb('#c9b496'), ab * .35); c *= (1 - .4 * k)[..., None]
-    speichern('leder', c, na * 1.1 - k * 1.4 + st, .42 + .25 * ab, 1.2)
-    # Polsterwand der Zelle: Rauten mit Knoepfen
-    u, v = (x * 4 + y * 4) % 1, (x * 4 - y * 4) % 1
-    p = np.sin(u * np.pi) * np.sin(v * np.pi); knopf = np.exp(-((np.minimum(u, 1 - u)) ** 2 + (np.minimum(v, 1 - v)) ** 2) / .0018)
-    c = mix(rgb('#b9b09a'), rgb('#8f866f'), a) * (.6 + .45 * np.sqrt(np.clip(p, 0, 1)) + .05 * w)[..., None]
-    c = mix(c, c * np.array([.55, .45, .33]), f * .7); c = mix(c, rgb('#4a4032'), knopf)
-    speichern('polster', c, np.sqrt(np.clip(p, 0, 1)) * 26 - knopf * 5, .85, .8)
+# ---------------------------------------------------------------- Papier und Teppich
 
 def buecher():
     N = 512; r = rng(201); im = np.zeros((N, N, 3)); h = np.zeros((N, N)); ra = np.ones((N, N)) * .7
@@ -400,14 +129,13 @@ def buecher():
     st = fbm(N, 6, 5, 203); im *= (.75 + .4 * st)[..., None]
     speichern('buecher', im, h, ra, 1.0)
 
-def teppiche():
-    q = os.path.join(HIER, '..', 'Resources')
-    for alt, neu in (('rug_red', 'teppich_rot'), ('rug_blue', 'teppich_blau'), ('rug_gold', 'teppich_gold'), ('runner', 'laeufer')):
-        a = np.asarray(Image.open(f'{q}/{alt}.png').convert('RGB').resize((1024, 1024), Image.LANCZOS)) / 255.
-        N = 1024; ab = glatt(.5, .9, fbm(N, 3, 6, 211)); w = fbm(N, 256, 1, 212)
-        g = a.mean(-1, keepdims=True); c = mix(a, g * .7 + a * .3, ab * .55) * (.8 + .3 * w)[..., None]; c = mix(c, c * .5, glatt(.6, .9, fbm(N, 5, 5, 213)) * .5)
-        c = np.asarray(Image.fromarray((np.clip(c, 0, 1) * 255).astype(np.uint8)).resize((512, 512), Image.LANCZOS)) / 255.
-        speichern(neu, c, fbm(512, 170, 1, 214) * 1.6 + c.mean(-1) * .8, .97, 1.2)
+def teppich_roh(name):
+    """Teppichmuster aus Resources/, leicht verblichen - verwittert und gewebt wird es in scans.py"""
+    alt = dict(teppich_rot='rug_red', teppich_blau='rug_blue', teppich_gold='rug_gold', laeufer='runner')[name]; N = 1024
+    a = np.asarray(Image.open(os.path.join(HIER, '..', 'Resources', alt + '.png')).convert('RGB').resize((N, N), Image.LANCZOS)) / 255.
+    ab = glatt(.5, .9, fbm(N, 3, 6, 211)); w = fbm(N, 256, 1, 212)
+    g = a.mean(-1, keepdims=True); c = mix(a, g * .7 + a * .3, ab * .55) * (.8 + .3 * w)[..., None]; c = mix(c, c * .5, glatt(.6, .9, fbm(N, 5, 5, 213)) * .5)
+    return Image.fromarray((np.clip(c, 0, 1) * 255).astype(np.uint8)).resize((512, 512), Image.LANCZOS)
 
 # ---------------------------------------------------------------- Gemaelde: Pinselstriche ueber einer Vorlage
 def malen(vorlage, seed, stufen=((16, 5, 900), (8, 3, 2600), (4, 1.6, 6000))):
@@ -576,14 +304,10 @@ def regen():
     N = 256; h = fbm(N, 6, 4, 521) + .5 * fbm(N, 14, 3, 522); n = normale(blur(h, 1.2), 9)
     Image.fromarray((np.stack([n[..., 0] * .5 + .5, n[..., 1] * .5 + .5, fbm(N, 4, 5, 523)], -1) * 255 + .5).astype(np.uint8)).save(f'{AUS}/wellen.png'); print('wellen')
 
-ALLE = dict(dielen=dielen, parkett=parkett, holz=holz, taefelung=taefelung, tapeten=tapeten, putz=putz, beton=beton, ziegel=ziegel,
-    fliesen=lambda: (fliesen('fliese_wand', 8, '#d3d0c4', '#b4b09f', '#5d5648', 221, versatz=True, br=2),
-                     fliesen('fliese_boden', 6, '#a9a596', '#7f7b6d', '#3a362d', 231, rauf=.2, bruch=.03),
-                     fliesen('mosaik', 16, '#8fb7b4', '#4d7f82', '#33423f', 241, rauf=.1, bruch=.02)),
-    schach=schach, stein=steinplatten, fels=fels, metall=metall, stoffe=stoffe, buecher=buecher, teppiche=teppiche, bilder=bilder, wald=wald, regen=regen)
+ALLE = dict(marmor=marmor, kohle=kohle, messing=messing, buecher=buecher, bilder=bilder, wald=wald, regen=regen)
 
 if __name__ == '__main__':
     P = os.path.join(HIER, '..', 'web', 'js', 'daten_farben.js')
     if os.path.exists(P): FARBEN.update(json.loads(open(P).read().split('=', 1)[1].rstrip().rstrip(';')))
     for k in (sys.argv[1:] or ALLE): ALLE[k]()
-    open(P, 'w').write('// Erzeugt von web-tools/texturen.py - nicht von Hand aendern\nexport const FARBEN = ' + json.dumps(FARBEN) + ';\n')
+    open(P, 'w').write('// Erzeugt von web-tools/texturen.py und scans.py - nicht von Hand aendern\nexport const FARBEN = ' + json.dumps(FARBEN) + ';\n')

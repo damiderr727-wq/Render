@@ -1,6 +1,6 @@
 // Die Welt zur Laufzeit: Raeume nach Bedarf bauen, Licht laden, Tueren, Sichtbarkeit, Kollision, Boden, Lichtsonden.
 import { baueRaum, baueFrei, oeffnungen, wandort, raumhash } from './bau.js';
-import { THREE, G, raumwerte, netze, dunst, weg, LADEN, leerC } from './grafik.js';
+import { THREE, G, raumwerte, netze, dunst, weg, bilder, LADEN, leerC } from './grafik.js';
 import { LSKALA, SSKALA } from './back.js';
 import { Lauf, anschlag } from './lauf.js';
 
@@ -28,7 +28,7 @@ export class Welt extends Lauf {
     const r = this.haus.raeume[id], alt = this.raeume[id], m = baueRaum(this.haus, id), W = alt ? alt.W : raumwerte(r); if (alt) { weg(alt.gruppe); W.uRMin.value.set(r.x0, r.y, r.z0); W.uRMax.value.set(r.x1, r.y + r.h, r.z1); W.uRMit.value.set((r.x0 + r.x1) / 2, r.y + min(1.7, r.h / 2), (r.z0 + r.z1) / 2); }
     const g = new THREE.Group(); g.name = id; g.add(netze(m, W), dunst(m, r, W)); g.visible = false; g.updateMatrixWorld(true); this.szene.add(g);
     const R = this.raeume[id] = { id, r, m: { ...m, teile: null }, modell: m, W, gruppe: g, hash: raumhash(this.haus, id), licht: 0, sonden: alt && alt.sonden, wuerfel: alt && alt.wuerfel, wuerfelAlt: true, warte: null };
-    R.bauTeile = r.teile.slice(); R.bauOeff = this.haus.oeffnungen.slice(); R.warte = this.licht(R); this.lampen(R); this.beiBau && this.beiBau(R); return R;
+    R.bauTeile = r.teile.slice(); R.bauOeff = this.haus.oeffnungen.slice(); R.fertig = false; R.warte = Promise.all([this.licht(R), bilder(g)]).then(() => { R.fertig = true; }); this.lampen(R); this.beiBau && this.beiBau(R); return R;
   }
   async licht(R) {
     const id = R.id, g = (this.gebacken[id] || []).find(q => q.h === R.hash), s = this.sonden[id];
@@ -63,7 +63,8 @@ export class Welt extends Lauf {
     const s = new Set(orte.filter(Boolean)); let rand = [...s]; for (let d = 0; d < 2; d++) { const neu = []; for (const t of this.tueren) if (t.auf > .02 && t.o.b) for (const [a, b] of [[t.o.a, t.o.b], [t.o.b, t.o.a]]) if (rand.includes(a) && !s.has(b)) { s.add(b); neu.push(b); } rand = neu; }
     for (const id of s) this.raum(id); for (const id in this.raeume) this.raeume[id].gruppe.visible = s.has(id); for (const t of this.tueren) { t.gruppe.visible = s.has(t.o.a) || s.has(t.o.b); } this.sicht = s; return s;
   }
-  tick(dt) { for (const t of this.tueren) if (t.auf !== t.ziel) { t.auf = t.ziel > t.auf ? min(t.ziel, t.auf + dt * 1.7) : max(t.ziel, t.auf - dt * 1.7); const k = t.auf * t.auf * (3 - 2 * t.auf); for (const b of t.blaetter) b.h.rotation.y = k * (t.blaetter.length > 1 ? 2.55 : 1.65) * -b.s * t.seite * -1; t.gruppe.updateMatrixWorld(true); } }
+  blatt(t) { const k = t.auf * t.auf * (3 - 2 * t.auf); for (const b of t.blaetter) b.h.rotation.y = k * (t.blaetter.length > 1 ? 2.55 : 1.65) * -b.s * t.seite * -1; t.gruppe.updateMatrixWorld(true); }
+  tick(dt) { for (const t of this.tueren) if (t.auf !== t.ziel) { t.auf = t.ziel > t.auf ? min(t.ziel, t.auf + dt * 1.7) : max(t.ziel, t.auf - dt * 1.7); this.blatt(t); } }
 
   // ------------------------------------------------ Lichtsonden
   sonde(id, x, y, z, out = new Float32Array(24)) {

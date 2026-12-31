@@ -3,13 +3,25 @@
 //   A  Architektur - ebene Tafeln mit eigener Flaeche in der Lightmap
 //   P  Teile       - Licht je Eckpunkt
 // Konvention: Vorderseite gegen den Uhrzeigersinn, y ist oben, Meter.
-import { STOFFE, farbe } from './stoffe.js';
+import { STOFFE, farbe } from './stoffe.js'; import { MODELLE } from './daten_modelle.js';
 
 export function zufall(saat) { let a = saat >>> 0; return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 const { min, max, abs, sin, cos, PI, sqrt, hypot, ceil, floor, round } = Math;
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
 const kreuz = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 const norm = a => { const l = hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
+
+const AUF = new Map();
+/** Modell auspacken: Punkte (Meter), Normalen, UV, Dreiecke */
+function auspacken(name) {
+  let q = AUF.get(name); if (q) return q; const m = MODELLE[name]; if (!m) throw Error('Modell ' + name);
+  const s = atob(m.d), b = new Uint8Array(s.length); for (let i = 0; i < b.length; i++) b[i] = s.charCodeAt(i);
+  const n = m.n, P = new Uint16Array(b.buffer, 0, n * 3), U = new Uint16Array(b.buffer, n * 6, n * 2), I = new Uint16Array(b.buffer, n * 10, m.i), N = new Int8Array(b.buffer, n * 10 + m.i * 2, n * 3), p = new Float32Array(n * 3);
+  for (let i = 0; i < n * 3; i++) { const k = i % 3; p[i] = m.lo[k] + P[i] / 65535 * (m.hi[k] - m.lo[k]); }
+  AUF.set(name, q = { n, p, N, U, I, m }); return q;
+}
+/** Farbe nur als leichte Toenung: das Bild bringt seine eigene mit */
+const zart = h => { const c = farbe(h), g = max(...c) || 1; return c.map(v => .62 + .38 * v / g); };
 
 export class Eimer {
   constructor(art, stoff) { this.art = art; this.stoff = stoff; this.p = []; this.n = []; this.uv = []; this.c = []; this.lm = []; this.i = []; this.wer = []; }
@@ -165,6 +177,15 @@ export class Netz {
     }
     for (let k = 0; k < n - 1; k++) for (let i = 0; i < seg; i++) { const a = b0 + k * (seg + 1) + i, b = a + seg + 1; this.vier(e, a, a + 1, b + 1, b); }
     if (enden && !zu) for (const [k, sg] of [[0, -1], [n - 1, 1]]) { const T = norm(sub(q[min(n - 1, k + 1)], q[max(0, k - 1)])).map(v => v * sg), c = this.punkt(e, ...q[k], ...T, 0, 0); for (let i = 0; i < seg; i++) { const a = b0 + k * (seg + 1) + i; sg > 0 ? this.tri(e, c, a, a + 1) : this.tri(e, c, a + 1, a); } }
+  }
+  /** Gescanntes Moebel aus daten_modelle.js. s: Massstab oder [x, y, z] */
+  modell(name, { s = 1, ton = null, zwei = 0 } = {}) {
+    const q = auspacken(name); this.stoff('m_' + name); if (ton) this.ton = zart(ton); const e = this.E(), { p, N, U, I } = q;
+    for (const d of zwei ? [1, -1] : [1]) { // Borsten und andere Karten: Rueckseite noch einmal, Normale gewendet
+      const b = e.zahl; this.bei(0, 0, 0, 0, () => { for (let i = 0; i < q.n; i++) { const k = i * 3; this.punkt(e, p[k], p[k + 1], p[k + 2], d * N[k], d * N[k + 1], d * N[k + 2], U[i * 2] / 65535, U[i * 2 + 1] / 65535); } }, s);
+      for (let i = 0; i < I.length; i += 3) d > 0 ? this.tri(e, b + I[i], b + I[i + 1], b + I[i + 2]) : this.tri(e, b + I[i], b + I[i + 2], b + I[i + 1]);
+    }
+    return q.m;
   }
   // Freie Flaeche f(u,v)->[x,y,z], Normalen aus Differenzen, Vorderseite dU x dV
   flaeche(nu, nv, f, { uv = null, zwei = 0 } = {}) {

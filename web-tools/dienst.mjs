@@ -1,0 +1,5 @@
+// Kleiner Webserver fuer web/. Allein gestartet: node web-tools/dienst.mjs [port]
+import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
+const W = path.join(path.dirname(fileURLToPath(import.meta.url)), '../web'), T = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css', '.png': 'image/png', '.jpg': 'image/jpeg', '.json': 'application/json' };
+export const dienst = (port = 0) => new Promise(ok => { const s = http.createServer((q, a) => { const p = path.normalize(path.join(W, decodeURIComponent(new URL(q.url, 'http://x').pathname))); const f = p.endsWith(path.sep) ? p + 'index.html' : p; if (!f.startsWith(W) || !fs.existsSync(f)) { a.writeHead(404); return a.end(); } a.writeHead(200, { 'content-type': T[path.extname(f)] || 'application/octet-stream', 'cache-control': 'no-store' }); fs.createReadStream(f).pipe(a); }).listen(port, '127.0.0.1', () => ok({ url: `http://127.0.0.1:${s.address().port}`, zu: () => s.close() })); });
+if (process.argv[1] === fileURLToPath(import.meta.url)) dienst(+process.argv[2] || 8080).then(d => console.log(d.url));

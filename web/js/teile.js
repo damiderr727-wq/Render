@@ -169,7 +169,7 @@ export const TEILE = {
 
 /** Namen fuer den Editor, nach Gruppen */
 export const KATALOG = {
-  Licht: ['kronleuchter', 'haengelampe', 'leuchtstab', 'wandlampe', 'stehlampe', 'tischlampe', 'kerzen', 'stumpen', 'oplampe', 'licht'],
+  Licht: ['kronleuchter', 'haengelampe', 'leuchtstab', 'wandlampe', 'stehlampe', 'tischlampe', 'kerzen', 'stumpen', 'oplampe'],
   Sitzen: ['stuhl', 'sessel', 'sofa', 'hocker', 'bank', 'gartenbank', 'rollstuhl'],
   Tische: ['tisch', 'rundtisch', 'schreibtisch', 'tresen', 'hackblock', 'kommode', 'nachttisch'],
   Schraenke: ['schrank', 'buecherregal', 'regal', 'apothekerschrank', 'aktenschrank', 'tresor', 'garderobe', 'schluesselbrett', 'regalbrett'],

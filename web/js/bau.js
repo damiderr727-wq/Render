@@ -52,10 +52,11 @@ function huelle(n, haus, r, id) {
     if (wd.fries) stueck(H - wd.fries, LEISTE, holz, wd.sf);
     if (wd.kranz) stueck(H, KRANZ, wd.kranz, wd.kf);
     // Kollision: Wandstuecke zwischen Tueren
-    let s = -.15; const tueren = hier.filter(o => o.tuer).sort((a, b) => a.s - b.s);
+    const tueren = hier.filter(o => o.tuer);
     const kiste = (a, b, y0, y1) => { if (b - a < .01) return; const p = wandort(r, w, (a + b) / 2, 0, -.075), qu = w === 'n' || w === 's'; n.sperren.push({ x: p[0], z: p[2], ax: 1, az: 0, hw: qu ? (b - a) / 2 : .075, hd: qu ? .075 : (b - a) / 2, y0, y1, art: 'wand', wer: n.wer }); };
-    for (const o of tueren) { kiste(s, o.s - o.b / 2, r.y, r.y + H); kiste(o.s - o.b / 2, o.s + o.b / 2, r.y + o.y0 + o.h, r.y + H); if (o.y0 > .3) kiste(o.s - o.b / 2, o.s + o.b / 2, r.y, r.y + o.y0 - .02); s = o.s + o.b / 2; }
-    kiste(s, L + .15, r.y, r.y + H);
+    // Spalten zwischen allen Tuerkanten; je Spalte bleibt Wand, wo keine der (auch uebereinander liegenden) Tueren offen ist
+    const kanten = [-.15, L + .15]; for (const o of tueren) kanten.push(o.s - o.b / 2, o.s + o.b / 2); kanten.sort((a, b) => a - b);
+    for (let i = 0; i < kanten.length - 1; i++) { const a = kanten[i], b = kanten[i + 1], m = (a + b) / 2; let y = 0; for (const o of tueren.filter(o => Math.abs(m - o.s) < o.b / 2).sort((p, q) => p.y0 - q.y0)) { if (o.y0 > y + .3) kiste(a, b, r.y + y, r.y + o.y0 - .02); y = Math.max(y, o.y0 + o.h); } if (H - y > .02) kiste(a, b, r.y + y, r.y + H); }
     for (const o of hier) { n.wer = -100 - o.nr; const [x, y, z, ry] = wandort(r, w, o.s, o.y0); n.bei(x, y, z, ry, () => o.tuer ? zarge(n, o, r) : fenster(n, o, r)); }
   }
   // Boden und Decke

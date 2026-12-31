@@ -1,6 +1,7 @@
 // Kleine Gegenstaende: Modelle zum Aufheben, fuer die Hand und als Bild im Inventar.
 import { baueFrei } from './bau.js';
 import { netze, raumwerte, THREE } from './grafik.js';
+import { TEILE } from './teile.js';
 const { PI, sin, cos } = Math;
 const schluessel = (ton, marke) => n => { n.stoff('messing', ton); n.rohr(Array.from({ length: 14 }, (_, i) => [cos(i / 14 * 2 * PI) * .02, .006, -.05 + sin(i / 14 * 2 * PI) * .016]), .0042, 6, { zu: 1, glatt: 1 }); n.rohr([[0, .006, -.034], [0, .006, .052]], .0044, 7, { glatt: 1 }); n.kiste(.009, .003, .04, .016, .006, .007, .001); n.kiste(.0075, .003, .05, .013, .006, .006, .001); n.kugel(0, .006, -.03, .0068, 8); if (marke) { n.stoff('leder', marke); n.kiste(-.026, .0, -.074, .026, .003, .04, .001); n.rohr([[-.002, .006, -.066], [-.014, .004, -.07]], .0016, 5); } };
 const papier = (b, h, ton, zeilen = 9) => n => { n.stoff('papier', ton || '#cfc4a4'); n.flaeche(6, 6, (u, v) => [(u - .5) * b, .004 + .006 * sin(u * 5 + v * 3) * (u - .5), (.5 - v) * h], { zwei: 1 }); n.stoff('schwarz', '#5a4a3a'); for (let i = 0; i < zeilen; i++) n.kiste(-b * .04 * (i % 3), .0085, -h * .38 + i * h * .76 / zeilen, b * (.7 - .1 * (i % 3)), .0006, h * .012, 0); };
@@ -17,6 +18,7 @@ export const DINGE = {
   quellsalz(n) { n.stoff('porzellan', '#d4e8e2'); n.dreh(0, 0, 0, [[.001, 0], [.026, 0], [.03, .01], [.03, .036], [.026, .042]], 16); n.stoff('kohle', '#7ff0dc'); for (let i = 0; i < 9; i++) n.bei(cos(i * 2.4) * .013, .038, sin(i * 2.4) * .013, i, () => n.kiste(0, 0, 0, .012, .014 + (i % 3) * .006, .011, .002), 1, .3 * sin(i)); },
   spritze(n, { voll = 0 } = {}) { n.stoff('klarglas'); n.bei(0, .01, 0, 0, () => { n.dreh(0, 0, 0, [[.0085, 0], [.0085, .06]], 12); if (voll) { n.stoff('leder', '#2ad0b8', .9); n.dreh(0, .003, 0, [[.001, 0], [.0068, 0], [.0068, .044], [.001, .044]], 10); } n.stoff('chrom'); n.dreh(0, -.004, 0, [[.001, 0], [.0098, .0], [.0098, .006], [.001, .006]], 12); n.dreh(0, .058, 0, [[.013, 0], [.013, .003], [.003, .005], [.003, .034], [.01, .036], [.01, .039], [.001, .04]], 12); n.rohr([[0, -.003, 0], [0, -.05, 0]], .0009, 5); n.rohr([[0, -.003, 0], [0, -.016, 0]], .0032, 7); }, 1, PI / 2); },
   rostschluessel: schluessel('#a0583a'), messingschluessel: schluessel(null, '#6a1f1c'), stationsschluessel: schluessel('#b8b4a8', '#2a4a5a'), badschluessel: schluessel(null, '#2a6a62'), anstaltsschluessel: schluessel('#5a564e', '#1a1614'),
+  bretter(n, o = {}) { TEILE.bretter(n, { b: 1.5, ...o }); },
   papier: papier(.15, .21), heft(n) { n.stoff('leder', '#3a4a44'); n.kiste(0, 0, 0, .15, .014, .21, .002); n.stoff('papier', '#d4c8a8'); n.kiste(.004, .002, 0, .146, .01, .204, 0); n.kiste(0, .0142, -.03, .09, .001, .05, 0); }, foto: papier(.09, .13, '#b8a684', 0),
 };
 /** Fertiges Netz mit eigenem Lichtwert. Rueckgabe { g, W } */

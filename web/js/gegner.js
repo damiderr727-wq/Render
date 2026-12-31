@@ -6,7 +6,7 @@ const ARTEN = {
   schlaefer: { hp: 4, geh: .62, jagd: 1.05, reich: 1.0, schaden: 14, ruhe: 1.5, angriff: 'griff', dauer: 1.0, radius: .26, hoert: 8, geht_hoert: 2.6, wanken: 1 },
   schwester: { hp: 9, geh: .8, jagd: 1.75, reich: 1.05, schaden: 20, ruhe: 1.7, angriff: 'griff', dauer: .8, radius: .24, hoert: 30, geht_hoert: 30, wanken: .5 },
   waerter: { hp: 11, geh: 1.0, jagd: 1.95, reich: 1.25, schaden: 26, ruhe: 1.9, angriff: 'schlag', dauer: 1.05, radius: .33, hoert: 6, geht_hoert: 2.2, sieht: 9, wanken: .25 },
-  direktor: { hp: 30, geh: 1.1, jagd: 2.05, reich: 1.55, schaden: 24, ruhe: 1.6, angriff: 'stoss', dauer: .95, radius: .28, hoert: 40, geht_hoert: 40, wanken: .2 },
+  direktor: { hp: 26, geh: 1.1, jagd: 2.05, reich: 1.55, schaden: 24, ruhe: 1.6, angriff: 'stoss', dauer: .95, radius: .28, hoert: 40, geht_hoert: 40, wanken: .2 },
 };
 /** Wegenetz eines Raums: Knoten im Raster, Nachbarn, Entfernung zum Ziel per Breitensuche */
 export class Netzplan {

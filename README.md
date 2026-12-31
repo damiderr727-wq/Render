@@ -1,46 +1,61 @@
 # Sanatorium Nachtschatten
 
-Survival-Horror fuer iPad, gebaut in Swift Playgrounds mit SwiftUI + SceneKit.
-Alles prozedural im Code - keine 3D-Modelldateien. Vorbilder: Resident Evil 1
-(Kamerazonen, Raeume als Buehnen) und Silent Hill 2 Remake (Lichtstimmung).
+Survival-Horror fuers iPad. Seit dem Neubau laeuft das Spiel **im Browser**
+(Three.js / WebGL2, Ordner `web/`). Die aeltere Swift-Fassung liegt
+unveraendert in `Sources/`, wird aber nicht weitergefuehrt.
+
+## Starten
+
+```
+node web-tools/dienst.mjs 8080      # dann http://127.0.0.1:8080 oeffnen
+```
+
+Kein Bauschritt, keine Pakete: `web/` ist so, wie es ist, die fertige Seite.
 
 ## Aufbau
 
 | Pfad | Inhalt |
 |---|---|
-| `Sources/MyApp.swift` | `@main`. Nur eine Datei im Projekt darf das haben. |
-| `Sources/ContentView.swift` | Gesamte UI: Joystick, Aktionsknopf, Inventar, Karte, Journal, Debug-Panel, Moebel- und Wand-Editor, Free-Cam |
-| `Sources/Game.swift` | `GameController`: Kamerazonen, Kollision, Licht, Interaktion, Render-Loop |
-| `Sources/Villa.swift` | Gebaeudebau - alle Raeume, Waende, Treppen, Fenster, Lichtschaechte, Wasser |
-| `Sources/Furniture.swift` | Datengetriebene Moebel und Waende, Editor-Logik, Speichern/Laden |
-| `Sources/PlayerModel.swift` | Spielerfigur (zwei Stile), Gegner "Der Schlaefer" |
-| `Sources/Textures.swift` | Textur-Registry mit prozeduralen Fallbacks |
-| `Sources/Interaction.swift` | `ItemKind`, `Door`, `Pickup`, `RoomInfo` |
-| `Sources/Audio.swift` | Echtzeit-synthetisierter Regen, Grundrauschen, Donner |
-| `docs/UEBERGABE_Claude_Code.md` | Uebergabeprotokoll mit allen Technik-Erkenntnissen |
-| `tools/pruefsuite.py` | Statische Pruefungen, die ein Compiler nicht macht |
-| `tools/treppe_messen.py` | Vermessung des Treppenhauses |
+| `web/js/haus.js` | **Das ganze Haus als Daten**: Raeume, Waende, Tueren, Fenster, Moebel, Kameras |
+| `web/js/teile.js` | Baukasten: ein Bauteil je Funktion (Tresen, Bett, Treppe, Palme ...) |
+| `web/js/bau.js`, `netz.js` | macht aus den Daten Geometrie, Kollision und Lichtkarten-Aufteilung |
+| `web/js/back.js` | Pathtracer fuer das Licht (laeuft in Node und im Browser) |
+| `web/js/welt.js`, `grafik.js` | Raeume laden, Shader, Laterne, Spiegelung, Nachbearbeitung, Roehrenbild |
+| `web/js/spiel.js`, `lauf.js`, `gegner.js` | Ablauf, Bewegung, Kamera, Gegner |
+| `web/js/geschichte.js` | Gegenstaende, Texte, Stellen, Schloesser, Ziele |
+| `web/js/editor.js`, `licht.js`, `licht_arbeiter.js` | Editor und Lichtrechner im Hintergrund |
+| `web/js/figur.js`, `web/fig/` | Figuren mit Skelett |
+| `web/js/ui.js`, `ton.js` | Oberflaeche, erzeugter Ton |
+| `web/licht/` | fertig gebackenes Licht, eine Karte je Raum |
+| `web/tex/` | Texturen, erzeugt von `web-tools/texturen.py` |
 
-Sprache im Projekt: Deutsch. Swift-Strings ASCII-only - Playgrounds verschluckt
-sich an Umlauten. Also "Taefelung", nicht "Taefelung" mit ae statt ä.
+## Licht
+
+Alle festen Lampen, Fenster und das gestreute Licht sind vorab gerechnet, wie
+in alten Zelda- und Resident-Evil-Spielen. Im Spiel kostet eine Lampe deshalb
+nichts. Live gerechnet werden nur Laterne, Flackern und Figurenschatten.
+
+Nach jeder Aenderung an `haus.js`, `teile.js`, `stoffe.js` oder Texturen:
+
+```
+node web-tools/backen.mjs                 # nur Raeume, deren Daten sich geaendert haben
+node web-tools/backen.mjs --alle          # alles (nach Aenderung an Bauteil oder Stoff)
+```
 
 ## Pruefen
 
 ```
-python3 tools/pruefsuite.py Sources
-python3 tools/treppe_messen.py
+node web-tools/pruef_haus.mjs             # Raeume, Oeffnungen, Becken
+node web-tools/pruef_teile.mjs            # jedes Bauteil baut sauber
+node web-tools/pruef_seiten.mjs           # keine unsichtbaren Rueckseiten
+node web-tools/pruef_licht.mjs            # Licht passt zum Raum
+node web-tools/pruef_wege.mjs             # alles erreichbar, jede Tuer begehbar
+node web-tools/pruef_kameras.mjs          # Figur ueberall im Bild
+node web-tools/pruef_stellen.mjs          # jede Stelle ist zu sehen
+node web-tools/pruef_editor.mjs           # Editor mit echten Eingaben
+node web-tools/pruef_bedienung.mjs        # Stick, Knopfgroessen, fuenf Bildschirme
+sh   web-tools/durchspielen_viele.sh      # ein Programm spielt das Spiel sechsmal durch
 ```
 
-Die Pruefsuite deckt zehn Fehlerklassen ab, jede aus einem tatsaechlich
-passierten Fehler entstanden: Klammernbilanz, fehlende Texturen, doppelte
-Funktionsnamen (scope-bewusst), unbekannte Argumentlabels, Labelreihenfolge,
-Float/CGFloat-Verwechslungen, `self.` auf freie Funktionen,
-Kamerazonen-Ueberlappung, Editor-Arten ohne `case`-Zweig und Literale, an
-denen der Swift-Typpruefer abbricht.
-
-Jede Pruefung ist gegen absichtlich eingebaute Fehler gegengeprueft - eine
-Suite, die nicht anschlagen kann, ist wertlos.
-
-Sie ersetzt keinen Compiler. Was sie NICHT findet: Typfehler, fehlende
-Rueckgaben, falsche Optionals - alles, was `swiftc` in einer Sekunde sieht.
-Wer eine Toolchain hat, sollte zuerst kompilieren.
+Fast alle kennen `--fehler`: Dann wird absichtlich etwas kaputt gemacht, und
+die Pruefung muss anschlagen.

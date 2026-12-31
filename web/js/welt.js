@@ -1,7 +1,8 @@
 // Die Welt zur Laufzeit: Raeume nach Bedarf bauen, Licht laden, Tueren, Sichtbarkeit, Kollision, Boden, Lichtsonden.
 import { baueRaum, baueFrei, oeffnungen, wandort, raumhash } from './bau.js';
-import { THREE, G, raumwerte, netze, dunst, weg, LADEN } from './grafik.js';
+import { THREE, G, raumwerte, netze, dunst, weg, LADEN, leerC } from './grafik.js';
 import { LSKALA, SSKALA } from './back.js';
+import { Lauf } from './lauf.js';
 
 const { min, max, abs, hypot, cos, sin, PI, floor } = Math;
 
@@ -17,8 +18,8 @@ export function tuerblatt(n, typ, b, h) {
   for (const s of [-1, 1]) { n.stoff('messing'); n.kiste(b - r / 2, h * .43 - .06, s * (d / 2 + .003), .045, .22, .006, .002); n.rohr([[b - r / 2, h * .43 + .08, s * .02], [b - r / 2, h * .43 + .08, s * .065], [b - r / 2 - .11, h * .43 + .075, s * .07]], .0095, 7); }
 }
 
-export class Welt {
-  constructor(haus, bild) { this.haus = haus; this.bild = bild; this.szene = new THREE.Scene(); this.szene.matrixWorldAutoUpdate = true; this.raeume = {}; this.sonden = {}; this.tueren = []; this.strom = false; this.beiBacken = null; this.gebacken = {}; this.baueTueren(); }
+export class Welt extends Lauf {
+  constructor(haus, bild) { super(haus); this.bild = bild; this.szene = new THREE.Scene(); this.szene.matrixWorldAutoUpdate = true; this.sonden = {}; this.strom = false; this.beiBacken = null; this.gebacken = {}; this.baueTueren(); }
   async laden() { try { const r = await fetch('licht/sonden.json'); this.sonden = await r.json(); } catch (e) { console.warn('Lichtsonden fehlen', e); } }
 
   // ------------------------------------------------ Raeume
@@ -41,40 +42,28 @@ export class Welt {
   uebernimm(id, h, e) { const R = this.raeume[id]; if (!R || R.hash !== h) return; const t = new THREE.DataTexture(e.bild, e.B, e.H); t.magFilter = t.minFilter = THREE.LinearFilter; t.needsUpdate = true; const g = { h, tex: t, ...e.sonden }; if (this.gebacken[id]) this.gebacken[id].tex.dispose(); this.gebacken[id] = g; this.setzeLicht(R, t, g); }
   lampen(R) { R.an = !R.r.strom || this.strom; }
   setzeStrom(an) { this.strom = an; for (const R of Object.values(this.raeume)) { this.lampen(R); R.wuerfelAlt = true; } }
-  bei(x, y, z) { let b = null, bd = 1e9; for (const id in this.haus.raeume) { const r = this.haus.raeume[id]; if (y < r.y - .6 || y > r.y + r.h - .3) continue; const dx = max(r.x0 - x, x - r.x1, 0), dz = max(r.z0 - z, z - r.z1, 0), d = hypot(dx, dz); if (d < bd) { bd = d; b = id; } } return bd < .4 ? b : null; }
-  nachbarn(id) { return this.tueren.filter(t => t.o.b && (t.o.a === id || t.o.b === id)).map(t => t.o.a === id ? t.o.b : t.o.a); }
 
+  /** Spiegelbild eines Raums neu aufnehmen. Tueren duerfen dabei nicht aus derselben Karte lesen */
+  wuerfel(R) { for (const t of this.tueren) t.W.uCube.value = leerC; R.wuerfel = this.bild.wuerfel(this.szene, R.W, R.wuerfel); R.wuerfelAlt = false; this.tuerenHell(); }
+  tuerenHell() { for (const t of this.tueren) if (t.gruppe.visible) this.tuerLicht(t); }
   // ------------------------------------------------ Tueren
   baueTueren() {
     for (const t of this.tueren) weg(t.gruppe); this.tueren = [];
     for (const o of this.haus.oeffnungen) { if (o.typ === 'fenster') continue; const e = oeffnungen(this.haus, o.a).find(q => q.id === o.id), r = this.haus.raeume[o.a], [x, y, z, ry] = wandort(r, e.seite, e.s, e.y0, -.15), dop = o.breite > 1.25, bb = dop ? o.breite / 2 : o.breite, g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = ry; const W = raumwerte(r), bl = []; W.uSonde = { value: Array.from({ length: 6 }, () => new THREE.Vector4(.02, .02, .02, .03)) };
-      for (const s of dop ? [-1, 1] : [-1]) { const m = baueFrei(n => tuerblatt(n, o.typ, bb, o.h), 5), q = netze(m, W, { bewegt: true }); q.traverse(k => { if (k.material) k.material.uniforms.uSonde = W.uSonde; k.layers.enable(0); }); const h = new THREE.Group(); h.position.x = s * o.breite / 2; if (s > 0) h.scale.x = -1; h.add(q); if (s > 0) q.traverse(k => { if (k.material) k.material.side = THREE.BackSide; }); g.add(h); bl.push({ h, s }); }
+      for (const s of dop ? [-1, 1] : [-1]) { const m = baueFrei(n => tuerblatt(n, o.typ, bb, o.h), 5), q = netze(m, W, { bewegt: true }); q.traverse(k => { if (k.material) k.material.uniforms.uSonde = W.uSonde; k.layers.enable(0); }); const h = new THREE.Group(); h.position.x = s * o.breite / 2; if (s > 0) h.scale.x = -1; h.add(q); g.add(h); bl.push({ h, s }); }
       g.visible = false; g.updateMatrixWorld(true); this.szene.add(g); const N = new THREE.Vector3(0, 0, 1).applyAxisAngle(new THREE.Vector3(0, 1, 0), ry);
       this.tueren.push({ id: o.id, o, x, y, z, ry, N, breite: o.breite, h: o.h, gruppe: g, blaetter: bl, W, auf: 0, ziel: 0, schloss: o.schloss || null, seite: 1, qu: abs(N.x) < .5 }); }
   }
-  tuer(id) { return this.tueren.find(t => t.id === id); }
   tuerLicht(t) { const a = this.raeume[t.o.a], b = this.raeume[t.o.b], y = t.y + 1.2, A = a && a.sonden ? this.sonde(t.o.a, t.x + t.N.x * .6, y, t.z + t.N.z * .6) : null, B = b && b.sonden ? this.sonde(t.o.b, t.x - t.N.x * .6, y, t.z - t.N.z * .6) : null, U = t.W.uSonde.value, la = a && a.an ? 1 : 0, lb = b && b.an ? 1 : 0; if (!A && !B) return; for (let s = 0; s < 6; s++) { const ax = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]][s], c = ax[0] * t.N.x + ax[2] * t.N.z, k = !B ? 1 : !A ? 0 : c > .5 ? 1 : c < -.5 ? 0 : .5, v = [0, 0, 0, 0]; for (let i = 0; i < 4; i++) v[i] = (A ? A[s * 4 + i] * k * (i < 3 ? la : 1) : 0) + (B ? B[s * 4 + i] * (1 - k) * (i < 3 ? lb : 1) : 0); U[s].set(...v); } const q = a || b; t.W.uCube.value = q.W.uCube.value; t.W.uCubeK.value = q.W.uCubeK.value * .7; }
   sichtbar(orte) { // orte: Raeume, die auf jeden Fall zu sehen sind; dazu alles hinter offenen Tueren
     const s = new Set(orte.filter(Boolean)); let rand = [...s]; for (let d = 0; d < 2; d++) { const neu = []; for (const t of this.tueren) if (t.auf > .02 && t.o.b) for (const [a, b] of [[t.o.a, t.o.b], [t.o.b, t.o.a]]) if (rand.includes(a) && !s.has(b)) { s.add(b); neu.push(b); } rand = neu; }
     for (const id of s) this.raum(id); for (const id in this.raeume) this.raeume[id].gruppe.visible = s.has(id); for (const t of this.tueren) { t.gruppe.visible = s.has(t.o.a) || s.has(t.o.b); } this.sicht = s; return s;
   }
   tick(dt) { for (const t of this.tueren) if (t.auf !== t.ziel) { t.auf = t.ziel > t.auf ? min(t.ziel, t.auf + dt * 1.7) : max(t.ziel, t.auf - dt * 1.7); const k = t.auf * t.auf * (3 - 2 * t.auf); for (const b of t.blaetter) b.h.rotation.y = k * 1.65 * -b.s * t.seite * -1; t.gruppe.updateMatrixWorld(true); } }
-  oeffne(t, px, pz) { t.seite = (px - t.x) * t.N.x + (pz - t.z) * t.N.z > 0 ? 1 : -1; t.ziel = 1; } schliesse(t) { t.ziel = 0; }
 
   // ------------------------------------------------ Lichtsonden
   sonde(id, x, y, z, out = new Float32Array(24)) {
     const R = this.raeume[id], s = R && R.sonden; out.fill(.02); if (!s) return out; const r = R.r, f = (v, a, b, n) => min(n - 1.001, max(0, (v - a) / (b - a) * (n - 1))), X = f(x, r.x0 + .22, r.x1 - .22, s.nx), Y = f(y, r.y + .25, r.y + r.h - .25, s.ny), Z = f(z, r.z0 + .22, r.z1 - .22, s.nz), i = floor(X), j = floor(Y), k = floor(Z), a = X - i, b = Y - j, c = Z - k; out.fill(0);
     for (let q = 0; q < 8; q++) { const w = (q & 1 ? a : 1 - a) * (q & 2 ? b : 1 - b) * (q & 4 ? c : 1 - c); if (w < 1e-4) continue; const o = (((j + (q >> 1 & 1)) * s.nz + k + (q >> 2 & 1)) * s.nx + i + (q & 1)) * 24; for (let e = 0; e < 24; e++) { const v = s.d[o + e] / 255; out[e] += w * v * v * (e % 4 === 3 ? SSKALA : LSKALA); } } return out;
   }
-
-  // ------------------------------------------------ Kollision und Boden
-  umgebung(id) { const l = [id]; for (const t of this.tueren) if (t.o.b && (t.o.a === id || t.o.b === id)) l.push(t.o.a === id ? t.o.b : t.o.a); return l.filter(q => this.raeume[q]).map(q => this.raeume[q]); }
-  boden(x, z, y, raeume) { let b = null; for (const R of raeume) for (const g of R.m.gehbar) { if (x < g.x0 || x > g.x1 || z < g.z0 || z > g.z1) continue; const u = (x - g.x0) / (g.x1 - g.x0), v = (z - g.z0) / (g.z1 - g.z0), h = (g.h[0] * (1 - u) + g.h[1] * u) * (1 - v) + (g.h[2] * (1 - u) + g.h[3] * u) * v; if (h <= y + .45 && h >= y - .75 && (b === null || h > b)) b = h; } return b; }
-  schiebe(p, r, raeume, extra = []) { // p {x,y,z}: Kreis aus allen Sperren herausschieben
-    for (let n = 0; n < 4; n++) { let bew = false; const pr = s => { if (s.y1 < p.y + .28 || s.y0 > p.y + 1.7) return; const dx = p.x - s.x, dz = p.z - s.z, a = dx * s.ax + dz * s.az, b = -dx * s.az + dz * s.ax, ca = max(-s.hw, min(s.hw, a)), cb = max(-s.hd, min(s.hd, b)); let ea = a - ca, eb = b - cb, d2 = ea * ea + eb * eb; if (d2 > r * r) return; let da, db; if (d2 > 1e-9) { const d = Math.sqrt(d2), k = (r - d) / d; da = ea * k; db = eb * k; } else { const qa = s.hw - abs(a), qb = s.hd - abs(b); if (qa < qb) { da = (qa + r) * (a < 0 ? -1 : 1); db = 0; } else { da = 0; db = (qb + r) * (b < 0 ? -1 : 1); } } p.x += da * s.ax - db * s.az; p.z += da * s.az + db * s.ax; bew = true; };
-      for (const R of raeume) for (const s of R.m.sperren) pr(s); for (const t of this.tueren) if (t.auf < .55 && abs(t.y - p.y) < 1.5 && abs(t.x - p.x) < 2 && abs(t.z - p.z) < 2) pr({ x: t.x, z: t.z, ax: 1, az: 0, hw: t.qu ? t.breite / 2 : .05, hd: t.qu ? .05 : t.breite / 2, y0: t.y, y1: t.y + t.h }); for (const s of extra) pr(s); if (!bew) break; } return p; }
-  /** Bewegt p um dx,dz; liefert true, wenn sich etwas bewegt hat */
-  gehe(p, dx, dz, r, id, extra) { const R = this.umgebung(id), schritte = Math.ceil(hypot(dx, dz) / (r * .6)) || 1, x0 = p.x, z0 = p.z; for (let i = 0; i < schritte; i++) { const v = [[dx, dz], [dx, 0], [0, dz]]; for (const [a, b] of v) { if (!a && !b) continue; const q = this.schiebe({ x: p.x + a / schritte, y: p.y, z: p.z + b / schritte }, r, R, extra), h = this.boden(q.x, q.z, p.y, R); if (h === null || hypot(q.x - p.x, q.z - p.z) > r) continue; p.x = q.x; p.z = q.z; p.y = h; break; } } return hypot(p.x - x0, p.z - z0) > 1e-5; }
-  /** Freie Sicht zwischen zwei Punkten, nur hohe Sperren und geschlossene Tueren zaehlen */
-  sicht_(a, b, raeume, hoch = 1.3) { const dx = b.x - a.x, dy = b.y - a.y, dz = b.z - a.z; const test = s => { const ox = a.x - s.x, oz = a.z - s.z, pa = ox * s.ax + oz * s.az, pb = -ox * s.az + oz * s.ax, da = dx * s.ax + dz * s.az, db = -dx * s.az + dz * s.ax; let t0 = 0, t1 = 1; for (const [o, d, h] of [[pa, da, s.hw], [pb, db, s.hd]]) { if (abs(d) < 1e-9) { if (abs(o) > h) return 1; } else { let u = (-h - o) / d, v = (h - o) / d; if (u > v) [u, v] = [v, u]; t0 = max(t0, u); t1 = min(t1, v); } } if (abs(dy) < 1e-9) { if (a.y < s.y0 || a.y > s.y1) return 1; } else { let u = (s.y0 - a.y) / dy, v = (s.y1 - a.y) / dy; if (u > v) [u, v] = [v, u]; t0 = max(t0, u); t1 = min(t1, v); } return t0 <= t1 ? t0 : 1; }; let t = 1; for (const R of raeume) for (const s of R.m.sperren) if (s.y1 - s.y0 > hoch) t = min(t, test(s)); for (const q of this.tueren) if (q.auf < .5) t = min(t, test({ x: q.x, z: q.z, ax: 1, az: 0, hw: q.qu ? q.breite / 2 : .05, hd: q.qu ? .05 : q.breite / 2, y0: q.y, y1: q.y + q.h })); return t; }
 }

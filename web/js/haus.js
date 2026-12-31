@@ -36,8 +36,9 @@ const raeume = {
       T('heizkoerper', -2.4, 11.85, 180, { n: 8, weg: 1 }),
     ],
     kameras: [
-      { p: [4.9, 3.25, 11.4], zone: [-6, 5.6, 6, 12], y: [-1, 1.2], fov: 58, blick: [-1.2, .9, 6.6], folge: .55 },
-      { p: [-5.2, 3.0, 11.4], zone: [-1.5, 0, 6, 6], y: [-1, 1.2], fov: 55, blick: [3.2, 1, 3], folge: .7 },
+      { p: [1.75, 3.4, 3.2], zone: [1.6, 5.6, 6, 12], y: [-1, 1.2], fov: 56, blick: [4, .8, 9.6], folge: .5 },
+      { p: [4.9, 3.25, 10.9], zone: [-6, 5.6, 6, 12], y: [-1, 1.2], fov: 58, blick: [-1.2, .9, 6.6], folge: .55 },
+      { p: [0.74, 2.69, 10.82], zone: [-1.5, 0, 6, 6], y: [-1, 1.2], fov: 51, blick: [2.3, 0.9, 2.5], folge: .7 },
       { p: [-.4, 2.6, 9.6], zone: [-6, 0, -1.5, 6], y: [-1, 1.2], fov: 52, blick: [-4.6, 1, 2.2], folge: .7 },
       { p: [0, 5.6, 11.4], zone: [-6, 0, 6, 5.6], y: [.5, 3.7], fov: 48, blick: [0, 2.8, 1.5], folge: .6 },
       { p: [4.4, 6.7, 11.3], zone: [-6, 0, -4, 12], y: [3.7, 9], fov: 50, blick: [-5.2, 4.9, 5], folge: .75 },
@@ -88,7 +89,7 @@ const raeume = {
       T('tisch', 9.3, 6.4, 0, { b: 2.2, d: 1.0 }), T('stuhl', 8.7, 5.65, 0), T('stuhl', 9.9, 7.2, 170), H('tischlampe', 9.0, .76, 6.4), H('buchstapel', 9.7, .76, 6.3, 30, { n: 5 }), H('papiere', 9.4, .76, 6.6), T('globus', 6.95, 10.4), T('sofa', 13.7, 11.5, 180, { b: 2.0 }), T('stehlampe', 15.4, 11.4), H('grammophon', 12.0, .88, 2.35, 0, { weg: 1 }),
       H('gemaelde', 11.1, 2.1, 2.02, 0, { bild: 4, b: 1.0, weg: 1 }), H('wandlampe', 12.95, 2.1, 2.02, 0, { st: .7 }), H('buchstapel', 12.5, 0, 10.6, 0, { n: 6 }), H('buchstapel', 8.2, 0, 10.9, 0, { n: 4 }), T('heizkoerper', 16.15, 6.7, -90, { n: 10 }),
     ],
-    kameras: [{ p: [15.85, 3.1, 11.45], zone: [6.3, 2, 16.3, 12], fov: 58, blick: [10.6, .8, 5.6], folge: .55 }, { p: [6.75, 2.95, 2.4], zone: [6.3, 7.8, 11.2, 12], fov: 58, blick: [9, 1, 9.5], folge: .6 }],
+    kameras: [{ p: [15.84, 3.22, 2.72], zone: [6.3, .3, 16.3, 12], fov: 52, blick: [12.8, 0.8, 5.7], folge: .55 }, { p: [6.75, 2.95, 2.4], zone: [6.3, 7.8, 11.2, 12], fov: 58, blick: [9, 1, 9.5], folge: .6 }],
   },
   musik: {
     name: 'Musiksalon', stufe: 0, x0: 6.3, x1: 16.3, z0: -7, z1: 1.7, y: EG, h: 3.8, boden: 'parkett', decke: 'putz', df: '#d2c6b0', mond: [-.72, -.6, .3],
@@ -106,7 +107,7 @@ const raeume = {
     teile: [
       T('teppich', -4.5, -7.2, 0, { b: 1.3, d: 12.4, stoff: 'laeufer' }), H('wandlampe', -3.02, 1.95, -3.9, -90), H('wandlampe', -5.98, 1.95, -10, 90, { st: .8 }), H('wandlampe', -3.02, 1.95, -11.8, -90, { st: .8 }), H('gemaelde', -3.02, 1.8, -5.9, -90, { bild: 2, b: .55 }), H('gemaelde', -5.98, 1.8, -12.2, 90, { bild: 0, b: .55 }), H('gemaelde', -3.02, 1.8, -9.6, -90, { bild: 6, b: .7 }), T('kommode', -5.72, -5.9, 90, { b: .9, d: .4 }), H('vase', -5.72, .88, -5.9), T('rollstuhl', -3.6, -13.2, -35), H('sicherungskasten', -5.98, 1.1, -11.2, 90, { leer: 1 }), H('plakat', -5.98, 1.75, -4.8, 90, { bild: 3 }), T('stuhl', -3.35, -10.8, -90), T('heizkoerper', -3.12, -4.9, -90, { n: 7 }),
     ],
-    kameras: [{ p: [-3.45, 2.6, -13.5], zone: [-6, -14, -3, -6.8], fov: 56, blick: [-4.8, .8, -7], folge: .5 }, { p: [-3.4, 2.6, -.7], zone: [-6, -6.8, -3, -.3], fov: 56, blick: [-4.9, .8, -6], folge: .5 }],
+    kameras: [{ p: [-3.34, 2.15, -1.04], zone: [-6, -14, -3, -6.8], fov: 52, blick: [-4.9, 0.8, -10.5], folge: .5 }, { p: [-3.57, 2.2, -13.26], zone: [-6, -6.8, -3, -.3], fov: 50, blick: [-4.3, 0.8, -3], folge: .5 }],
   },
   apotheke: {
     name: 'Apotheke', stufe: 0, x0: -2.7, x1: 3.3, z0: -6.3, z1: -.3, y: EG, h: 3.1, boden: 'bodenfliese', bf: '#c8d0b8', decke: 'putz',
@@ -122,7 +123,7 @@ const raeume = {
     teile: [
       T('wanne', -11.9, -10.3, 0), T('wanne', -11.9, -8.3, 0, { wasser: 'faul' }), T('wanne', -11.9, -6.3, 0, { wasser: 'klar' }), T('paravent', -10.3, -9.3, 90), T('paravent', -10.4, -7.2, 80), T('waschbecken', -8.6, -11.05, 0), T('waschbecken', -7.6, -11.05, 0), H('spiegel', -8.6, 1.35, -11.28, 0), H('spiegel', -7.6, 1.35, -11.28, 0), H('dusche', -6.32, 0, -9.6, -90), H('dusche', -6.32, 0, -10.6, -90), T('rollstuhl', -7.3, -5.2, 200), T('regal', -9.4, -4.55, 180, { b: 1.4, ware: 'waesche', stoff: 'lack' }), H('leuchtstab', -9.8, 3.0, -7.8, 90, { b: 1.4, st: .7, farbe: '#cfe6cf' }), T('hocker', -10.7, -6.0, 0, { polster: 0 }), T('fleck', -10.3, -8.3, 0, { g: .7 }), T('fleck', -9.0, -7.3, 40, { g: .35 }), H('rohr', 0, 0, 0, 0, { p: [[-13.15, .05, -4.6], [-13.15, 2.7, -4.6], [-13.15, 2.7, -11.1], [-6.5, 2.7, -11.1]], g: .045 }), H('plakat', -10.9, 1.7, -4.32, 180, { bild: 1, weg: 1 }),
     ],
-    kameras: [{ p: [-6.75, 2.65, -4.75], fov: 62, blick: [-10.4, .7, -8.4], folge: .5 }],
+    kameras: [{ p: [-11.08, 2.7, -10.97], fov: 57, blick: [-10.5, 0.8, -8], folge: .5 }],
   },
   direktion: {
     name: 'Direktion', stufe: 0, x0: -6, x1: 3.3, z0: -21, z1: -14.3, y: EG, h: 3.4, boden: 'parkett', decke: 'holz', df: '#a88a70', mond: [.1, -.6, .8],
@@ -133,25 +134,35 @@ const raeume = {
     kameras: [{ p: [2.85, 2.85, -14.8], fov: 60, blick: [-2.2, .8, -18.3], folge: .5 }],
   },
   treppenhaus: {
-    name: 'Treppenhaus', stufe: 0, x0: -2.7, x1: .9, z0: -14, z1: -6.6, y: KG, h: 15.6, dichte: 9, boden: 'stein', decke: 'putz', mond: [0, -.62, .78],
+    name: 'Treppenhaus', kabs: 1, stufe: 0, x0: -2.7, x1: .9, z0: -14, z1: -6.6, y: KG, h: 15.6, dichte: 9, boden: 'bodenfliese', bf: '#d8d2c0', decke: 'putz', mond: [0, -.62, .78],
     wand: { oben: 'putz', of: '#9a9c84', unten: 'putz', uh: 1.3, uf: '#5a6a58', holz: 'holz' },
     teile: (() => {
       const o = [], x1 = .08, x2 = -1.88, b = 1.6, L = 4.1; let y = KG;
       for (const [h, i] of [[3.4, 0], [4.0, 1], [4.6, 2]]) {
-        const m = h / 2, n = i === 2 ? 14 : i ? 12 : 10, s = { b, h: m, l: L, n, stoff: 'stein', ton: '#c9c4b8', wange: 'eisen', unter: 'putz' };
-        o.push(H('treppe', x1, y, -8.3, 0, s), H('podest', -.9, y + m, -13.2, 0, { b: 3.6, d: 1.6, stoff: 'stein', kante: 'putz' }), H('treppe', x2, y + m, -12.4, 180, s), H('podest', -.9, y + h, -7.45, 0, { b: 3.6, d: 1.7, stoff: 'stein', kante: 'putz' }));
+        const m = h / 2, n = i === 2 ? 14 : i ? 12 : 10, s = { b, h: m, l: L, n, stoff: 'beton', ton: '#e0dccd', wange: 'eisen', unter: 'putz' };
+        o.push(H('treppe', x1, y, -8.3, 0, s), H('podest', -.9, y + m, -13.2, 0, { b: 3.6, d: 1.6, stoff: 'bodenfliese', ton: '#d8d2c0', kante: 'putz' }), H('treppe', x2, y + m, -12.4, 180, s), H('podest', -.9, y + h, -7.45, 0, { b: 3.6, d: 1.7, stoff: 'bodenfliese', ton: '#d8d2c0', kante: 'putz' }));
         o.push(H('gelaender', -.76, y, -10.35, 90, { l: L, steig: m, stoff: 'eisen' }), H('gelaender', -1.04, y + m, -10.35, -90, { l: L, steig: m, stoff: 'eisen' })); y += h;
       }
       o.push(H('gelaender', -.1, DG, -8.28, 0, { l: 2.0, stoff: 'eisen' }));
       for (const yy of [KG, EG, OG, DG]) o.push(H('haengelampe', -.9, yy + (yy === DG ? 3.6 : 2.9), -7.4, 0, { l: .35, st: .8, ton: '#6a6f62' }));
       o.push(H('wandlampe', -.9, 3.9, -13.98, 0, { st: .7 }), H('wandlampe', -.9, 8.3, -13.98, 0, { st: .7 }), H('wandlampe', -.9, -.1, -13.98, 0, { st: .6, weg: 1 }), H('rohr', 0, 0, 0, 0, { p: [[.78, KG, -13.85], [.78, 12, -13.85]], g: .06 }), H('kiste', .4, KG, -13.4, 10), H('heizkoerper', .75, 0, -7.4, -90, { n: 6 }), H('plakat', .88, 5.75, -7.4, -90, { bild: 1 }), H('gemaelde', .88, 10.3, -7.4, -90, { bild: 5, b: .8, weg: 1 }));
-      return o;
+      return o.map(t => ({ ...t, y: (t.y || 0) - KG })); // oben in Welthoehen gerechnet, gespeichert ab Raumboden
     })(),
     kameras: [
-      ...[[KG, 3.4], [EG, 4], [OG, 4.6]].flatMap(([y, h]) => [
-        { p: [-2.25, y + 2.75, -7.0], zone: [-.9, -14, .9, -8.3], y: [y - .5, y + h / 2 - .1], fov: 62, blick: [.1, y + 1.4, -11], folge: .6 },
-        { p: [.5, y + h / 2 + 2.55, -13.6], zone: [-2.7, -14, .9, -8.3], y: [y + h / 2 - .4, y + h - .1], fov: 62, blick: [-1.9, y + h / 2 + .8, -10], folge: .6 }]),
-      ...[[KG, 1], [EG, 1], [OG, 1], [DG, 1]].map(([y]) => ({ p: [.5, y + 2.55, -10.4], zone: [-2.7, -8.3, .9, -6.6], y: [y - .3, y + .5], fov: 60, blick: [-1.4, y + 1, -7.2], folge: .5 })),
+      { p: [-2.3, -0.8, -9], zone: [-2.7, -8.4, .9, -6.6], y: [-3.8, -2.9], fov: 60, blick: [-1.2, -2.5, -7.4], folge: .6 },
+      { p: [0.5, 0.3, -13.5], zone: [-.9, -12.5, .9, -8.2], y: [-3.35, -1.75], fov: 60, blick: [0.1, -2.4, -9], folge: .6 },
+      { p: [-2.36, 1.37, -8.66], zone: [-2.7, -14, .9, -12.3], y: [-2.1, -1.2], fov: 51, blick: [-0.3, -0.9, -14], folge: .6 },
+      { p: [-2.3, 1.9, -7], zone: [-2.7, -12.5, -.9, -8.2], y: [-1.65, -0.05], fov: 60, blick: [-1.9, -0.7, -12], folge: .6 },
+      { p: [-2.3, 2.6, -9], zone: [-2.7, -8.4, .9, -6.6], y: [-0.4, 0.5], fov: 60, blick: [-1.2, 0.9, -7.4], folge: .6 },
+      { p: [0.5, 4, -13.5], zone: [-.9, -12.5, .9, -8.2], y: [0.05, 1.95], fov: 60, blick: [0.1, 1, -9], folge: .6 },
+      { p: [-1.95, 5.48, -7.96], zone: [-2.7, -14, .9, -12.3], y: [1.6, 2.5], fov: 50, blick: [0, 2.8, -13.7], folge: .6 },
+      { p: [-2.3, 5.9, -7], zone: [-2.7, -12.5, -.9, -8.2], y: [2.05, 3.95], fov: 60, blick: [-1.9, 3, -12], folge: .6 },
+      { p: [-2.3, 6.6, -9], zone: [-2.7, -8.4, .9, -6.6], y: [3.6, 4.5], fov: 60, blick: [-1.2, 4.9, -7.4], folge: .6 },
+      { p: [0.5, 8.3, -13.5], zone: [-.9, -12.5, .9, -8.2], y: [4.05, 6.25], fov: 60, blick: [0.1, 5, -9], folge: .6 },
+      { p: [-1.74, 9.65, -8.31], zone: [-2.7, -14, .9, -12.3], y: [5.9, 6.8], fov: 50, blick: [-0.2, 7.1, -13.9], folge: .6 },
+      { p: [-2.3, 10.5, -7], zone: [-2.7, -12.5, -.9, -8.2], y: [6.35, 8.55], fov: 60, blick: [-1.9, 7.3, -12], folge: .6 },
+      { p: [0.5, 11.2, -11.5], zone: [-2.7, -8.4, .9, -6.6], y: [8.2, 9.1], fov: 60, blick: [-1.2, 9.5, -7.4], folge: .6 },
+      { p: [-2.3, -1.4, -7], zone: [-2.7, -14, .9, -8.4], y: [-3.5, -3.2], fov: 60, blick: [-1.2, -2.4, -11], folge: .6 },
     ],
   },
   // ============================================================ Obergeschoss
@@ -161,13 +172,13 @@ const raeume = {
     teile: [
       T('teppich', -11.6, 6, 90, { b: 1.0, d: 9.4, stoff: 'laeufer', ton: '#a8a8a0' }), H('leuchtstab', -9.2, 3.1, 6, 0, { st: .8 }), H('leuchtstab', -14.2, 3.1, 6, 0, { st: .7 }), T('liege', -12.4, 5.25, 90, { tuch: 1 }), T('rollstuhl', -16.2, 6.5, 70), T('infusion', -11.1, 5.15), H('plakat', -11.6, 1.75, 7.18, 180, { bild: 3 }), H('plakat', -6.9, 1.75, 4.82, 0, { bild: 0, weg: 1 }), T('bank', -11.8, 6.97, 180, { b: 1.3, weg: 1 }), H('uhr', -16.98, 2.7, 6.0, 90, { weg: 1 }), T('fleck', -15.2, 5.6, 0, { g: .4 }), H('rohr', 0, 0, 0, 0, { p: [[-6.4, 2.85, 4.95], [-16.9, 2.85, 4.95]], g: .05 }), T('heizkoerper', -7.4, 7.06, 180, { n: 7 }), T('truemmer', -14.9, 6.9, 0, { n: 9, g: .4 }),
     ],
-    kameras: [{ p: [-6.75, 2.65, 6.85], fov: 52, blick: [-12, .8, 5.9], folge: .45 }],
+    kameras: [{ p: [-6.75, 2.65, 6.85], fov: 52, blick: [-12, .8, 5.9], folge: .45 }, { p: [-12, 2.65, 5.1], zone: [-9.4, 4.8, -6.3, 7.2], fov: 52, blick: [-7, .8, 6.2], folge: .45 }],
   },
   zimmer1: {
     name: 'Zimmer 1', stufe: 1, strom: 1, x0: -11.5, x1: -6.3, z0: 7.5, z1: 12, y: OG, h: 3.0, boden: 'dielen', decke: 'putz', mond: [-.2, -.6, -.78],
     wand: { oben: 'streif', of: '#a89a80', unten: 'streif', uh: .9, uf: '#7a8470', holz: 'holz_hell', sf: '#b0a890' },
     teile: [T('bett', -10.7, 10.8, 180, { zustand: 1 }), T('nachttisch', -9.8, 11.7, 180), H('tischlampe', -9.8, .62, 11.7, 0, { ton: '#b08a5a', st: .8 }), T('schrank', -6.65, 8.6, -90, { b: 1.0, h: 2.0 }), T('stuhl', -7.4, 11.0, 200), T('waschbecken', -11.2, 8.4, 90, { fuss: 0 }), H('spiegel', -11.48, 1.35, 8.4, 90), T('teppich', -9.0, 9.8, 0, { b: 1.8, d: 1.2, stoff: 'teppich_gold' }), T('koffer', -6.8, 11.3, -90), H('gemaelde', -11.48, 1.7, 10.0, 90, { bild: 5, b: .6 }), T('heizkoerper', -8.4, 11.86, 180, { n: 6 }), H('haengelampe', -8.9, 3.0, 9.7, 0, { l: .5, st: .7, ton: '#b8b098' })],
-    kameras: [{ p: [-6.7, 2.6, 7.9], fov: 64, blick: [-9.6, .6, 10.4], folge: .45 }],
+    kameras: [{ p: [-11.16, 2.47, 11.55], fov: 53, blick: [-7.7, 0.8, 8.8], folge: .45 }],
   },
   zimmer2: {
     name: 'Zimmer 2', stufe: 1, strom: 1, x0: -17, x1: -11.8, z0: 7.5, z1: 12, y: OG, h: 3.0, boden: 'dielen', decke: 'putz', mond: [.25, -.6, -.76],
@@ -191,7 +202,7 @@ const raeume = {
     name: 'Oberer Nordflur', stufe: 1, strom: 1, x0: -6, x1: -3, z0: -14, z1: -.3, y: OG, h: 3.0, boden: 'dielen', bdreh: 1, decke: 'putz', df: '#a8a490', mond: [-.9, -.42, 0],
     wand: { unten: 'putz', uh: 1.35, uf: '#6a7a70', oben: 'putz', of: '#b8b098', holz: 'holz_hell', sf: '#a8a894' },
     teile: [H('leuchtstab', -4.5, 3.0, -3.8, 90, { st: .8 }), H('leuchtstab', -4.5, 3.0, -11, 90, { st: .7 }), T('liege', -5.6, -11.3, 0, { tuch: 1 }), T('liege', -3.4, -3.4, 0), T('infusion', -5.7, -9.6), T('rollstuhl', -3.6, -12.9, -20), T('truemmer', -4.6, -8.9, 0, { n: 16, g: .8 }), T('fleck', -4.4, -11.0, 0, { g: .6 }), H('plakat', -5.98, 1.75, -4.2, 90, { bild: 3 }), T('bank', -5.75, -2.4, 90, { b: 1.5 }), H('rohr', 0, 0, 0, 0, { p: [[-5.85, 2.8, -.5], [-5.85, 2.8, -13.9]], g: .05 }), T('heizkoerper', -3.12, -9.6, -90, { n: 7 })],
-    kameras: [{ p: [-3.45, 2.55, -13.5], zone: [-6, -14, -3, -6.9], fov: 56, blick: [-4.8, .8, -7], folge: .5 }, { p: [-3.4, 2.55, -.7], zone: [-6, -6.9, -3, -.3], fov: 56, blick: [-4.8, .8, -6], folge: .5 }],
+    kameras: [{ p: [-3.76, 2.81, -0.96], zone: [-6, -14, -3, -6.9], fov: 50, blick: [-4.9, 0.8, -11], folge: .5 }, { p: [-5.11, 2.65, -12.84], zone: [-6, -6.9, -3, -.3], fov: 50, blick: [-4.6, 0.8, -2.9], folge: .5 }],
   },
   waschraum: {
     name: 'Waschraum', stufe: 1, strom: 1, x0: -13.3, x1: -6.3, z0: -11.3, z1: -4.3, y: OG, h: 3.0, boden: 'bodenfliese', decke: 'putz', df: '#9aa096', spiegel: 1, mond: [.72, -.6, .3],
@@ -203,7 +214,7 @@ const raeume = {
     name: 'Aktenkammer', stufe: 1, strom: 1, x0: -6, x1: 3.3, z0: -21, z1: -14.3, y: OG, h: 2.9, boden: 'dielen', decke: 'putz', df: '#8a8474', mond: [0, -.6, .8],
     wand: { oben: 'putz', of: '#9a9078', holz: 'holz' },
     teile: [...reihe(3, i => reihe(4, j => T('aktenschrank', -4.4 + j * .5, -19.6 + i * 1.9, i % 2 ? 180 : 0, { h: 1.68, offen: (i + j) % 5 === 0, ton: ['#a8a898', '#8f9484', '#9a8f7a'][(i + j) % 3], saat: i * 9 + j }))), ...reihe(4, i => T('regal', -.6 + i * 1.02, -20.75, 0, { b: 1.0, h: 2.3, ware: 'waesche', saat: i })), T('schreibtisch', 1.6, -17.2, -90, { b: 1.5 }), T('stuhl', 2.5, -17.2, -100), H('tischlampe', 1.55, .77, -16.7), H('papiere', 1.6, .77, -17.3, 0, { n: 9, g: .5 }), H('papiere', -.6, .0, -16.6, 0, { n: 14, g: 2.2 }), H('papiere', -3.5, .0, -18.7, 0, { n: 12, g: 1.8 }), H('haengelampe', -1.2, 2.9, -17.6, 0, { l: .5, st: 1 }), H('buchstapel', .8, 0, -15, 0, { n: 7 }), H('buchstapel', 1.2, 0, -14.8, 40, { n: 5 })],
-    kameras: [{ p: [2.85, 2.5, -14.75], fov: 62, blick: [-1.8, .7, -18.2], folge: .5 }],
+    kameras: [{ p: [2.85, 2.5, -14.75], fov: 60, blick: [-1.8, .7, -18.2], folge: .5 }, { p: [2.8, 2.68, -18.96], zone: [-6, -22, -1.8, -14.3], fov: 50, blick: [-4.1, 0.8, -17.6], folge: .5 }],
   },
   isolier: {
     name: 'Isolierstation', stufe: 1, strom: 1, x0: 6.3, x1: 16.3, z0: 5.8, z1: 8.2, y: OG, h: 3.0, boden: 'bodenfliese', bf: '#a8b0a8', decke: 'beton', mond: [-.86, -.42, .1],
@@ -245,24 +256,24 @@ const raeume = {
       T('palme', -8.2, 1.0, 0, { h: 2.4 }), T('palme', 8.2, 13.2, 0, { h: 2.6 }), T('palme', -8.2, 13.4, 0, { h: 2.2 }), T('palme', -4.0, .5, 0, { h: 1.9 }), T('farn', 8.3, .5, 0, { kuebel: 1, g: .7 }), T('bank', -8.6, 7.6, 90, { b: 2.4, stoff: 'marmor' }), T('bank', 8.6, 8.6, -90, { b: 2.4, stoff: 'marmor' }), T('liege', -7.9, 10.6, 20, { gurte: 0, ton: '#5a6a66', weg: 1 }), T('kerzen', 0, 0, 0, { weg: 1 }),
       ...[-6.6, 6.6].flatMap(x => [5.3, 9.9].map(z => H('haengelampe', x, 4.0, z, 0, { l: .9, st: 1.6, farbe: '#ffe0b0', ton: '#7a9088' }))), T('truemmer', 5.6, 2.4, 0, { n: 14, g: .8, stoff: 'emaille' }), T('infusion', -7.6, 4.6, 0, { weg: 1 }), T('rollstuhl', 3.4, 2.0, 160),
     ],
-    kameras: [{ p: [8.3, 3.7, .4], zone: [-9, -.3, 9, 14.3], fov: 62, blick: [-1.5, .2, 7.6], folge: .5 }, { p: [-8.4, 3.6, 13.7], zone: [3.8, -.3, 9, 14.3], fov: 60, blick: [4, .2, 6], folge: .5 }],
+    kameras: [{ p: [8.3, 3.7, .4], zone: [-9, -.3, 9, 14.3], fov: 62, blick: [-1.5, .2, 7.6], folge: .5 }, { p: [-5.05, 2.31, 9.92], zone: [1.5, -.3, 9, 14.3], fov: 51, blick: [4.9, 0.8, 6.8], folge: .5 }],
   },
   gewaechs: {
     name: 'Gewächshaus', stufe: 2, strom: 0, x0: 9.3, x1: 16.5, z0: -.3, z1: 14.3, y: DG, h: 3.0, dichte: 9, ohneDecke: 1, boden: 'stein', bf: '#b0b8a0', mond: [-.3, -.8, -.4],
     wand: { oben: 'ziegel', of: '#a89c90', sockel: 0, holz: 'eisen' },
     teile: [H('glasdach', 12.9, 3.0, 7, 0, { b: 7.2, d: 14.6, h: 1.7, n: 8, hell: 1 }), T('beet', 9.95, 9.6, 90, { b: 6.6, d: 1.0 }), T('beet', 15.85, 10.2, 90, { b: 7.0, d: 1.0 }), T('beet', 15.85, 3.0, 90, { b: 5.2, d: 1.0 }), T('beet', 12.9, 13.7, 0, { b: 3.6, d: .9 }), T('brunnen', 12.9, 7.0), T('gartenbank', 12.9, 11.2, 180), T('palme', 11.4, 10.6, 0, { h: 2.9, g: 1.5 }), T('palme', 14.4, 4.4, 0, { h: 2.6, g: 1.4 }), T('palme', 10.0, .5, 0, { h: 2.3 }), T('grossblatt', 11.2, 4.7, 0, { kuebel: 1, h: 1.2 }), T('farn', 14.5, 9.2, 0, { kuebel: 1, g: .75 }), T('farn', 14.5, 12.4, 0, { kuebel: 1, g: .7 }), T('tisch', 12.8, .45, 0, { b: 2.2, d: .7, stoff: 'holz_hell', ton: '#8a7a5a' }), H('kuebel', 12.1, .76, .4, 0, { s: .4 }), H('farn', 12.1, .93, .4, 0, { s: .45 }), H('kuebel', 13.4, .76, .45, 0, { s: .35 }), H('ranke', 9.32, 2.9, 2.0, 90, { l: 1.8, n: 4 }), H('ranke', 16.48, 2.9, 7.0, -90, { l: 2.0, n: 5 }), H('ranke', 12, 2.95, -.28, 0, { l: 1.2, n: 4 }), H('stumpen', 12.35, .93, 11.15, 0, { n: 4, y: .43, st: 1.5 }), H('stumpen', 13.3, .52, 7.75, 0, { n: 3, st: 1.4 }), H('ranke', 9.32, 2.9, 6.4, 90, { l: 1.4, n: 4 })],
-    kameras: [{ p: [15.0, 2.9, .5], zone: [9.3, -.3, 16.5, 14.3], fov: 62, blick: [12.3, .7, 7.2], folge: .5 }, { p: [10.9, 2.75, 13.1], zone: [9.3, 8.2, 16.5, 14.3], fov: 60, blick: [13.4, .7, 9.8], folge: .5 }],
+    kameras: [{ p: [15.69, 2.32, 13.7], zone: [9.3, -.3, 16.5, 14.3], fov: 50, blick: [12.9, 0.8, 4.5], folge: .5 }, { p: [10.7, 2.62, 3.05], zone: [9.3, 8.2, 16.5, 14.3], fov: 51, blick: [12.4, 0.8, 11.9], folge: .5 }],
   },
   // ============================================================ Keller
   kellergang: {
     name: 'Kellergang', stufe: -1, x0: -12, x1: -3, z0: -9.2, z1: -6.6, y: KG, h: 2.7, boden: 'beton', decke: 'beton', wand: { oben: 'ziegel', of: '#9a8f86', sockel: 0, holz: 'eisen' },
     teile: [H('haengelampe', -5.0, 2.7, -7.9, 0, { l: .25, st: .8, farbe: '#ffc080' }), H('haengelampe', -10.2, 2.7, -7.9, 0, { l: .25, st: .5, farbe: '#ffb070' }), H('rohr', 0, 0, 0, 0, { p: [[-3.1, 2.4, -6.8], [-11.9, 2.4, -6.8]], g: .09 }), H('rohr', 0, 0, 0, 0, { p: [[-3.1, 2.15, -6.76], [-11.9, 2.15, -6.76]], g: .045, stoff: 'messing' }), H('rohr', 0, 0, 0, 0, { p: [[-9.8, 2.4, -6.8], [-9.8, 2.4, -9.1]], g: .06 }), T('kiste', -3.5, -8.7, 10), T('fass', -11.5, -6.95), T('fass', -10.9, -6.95), T('liege', -5.2, -8.8, 90, { tuch: 1 }), T('fleck', -8.9, -7.9, 0, { g: .8, ton: '#1a1a18' }), T('truemmer', -6.3, -7.0, 0, { n: 12 }), H('plakat', -4.4, 1.6, -9.18, 0, { bild: 3 })],
-    kameras: [{ p: [-3.4, 2.35, -6.95], fov: 60, blick: [-8, .7, -8], folge: .45 }],
+    kameras: [{ p: [-11.79, 2.47, -7.01], fov: 51, blick: [-8.4, 0.8, -8.9], folge: .45 }],
   },
   heizung: {
     name: 'Heizungsraum', stufe: -1, x0: -12, x1: -3, z0: -6.3, z1: .5, y: KG, h: 3.2, boden: 'beton', decke: 'beton', wand: { oben: 'ziegel', of: '#8a7f78', sockel: 0, holz: 'eisen' },
     teile: [T('kessel', -8.6, -1.4, 180, { st: 1 }), H('rohr', 0, 0, 0, 0, { p: [[-11.85, 2.9, -6.1], [-11.85, 2.9, .2], [-3.2, 2.9, .2]], g: .1 }), H('rohr', 0, 0, 0, 0, { p: [[-3.15, 0, -5.2], [-3.15, 2.6, -5.2], [-3.15, 2.6, -1]], g: .05 }), H('rohr', 0, 0, 0, 0, { p: [[-3.15, 0, -4.4], [-3.15, 2.3, -4.4], [-3.15, 2.3, -1]], g: .05, stoff: 'messing' }), H('rohr', 0, 0, 0, 0, { p: [[-3.15, 0, -3.6], [-3.15, 2.0, -3.6], [-3.15, 2.0, -1]], g: .05 }), H('ventil', -3.2, 1.15, -5.2, -90, { ton: '#a83226' }), H('ventil', -3.2, 1.15, -4.4, -90, { ton: '#2f5f9a' }), H('ventil', -3.2, 1.15, -3.6, -90, { ton: '#b8902a' }), H('manometer', -3.2, 1.75, -5.2, -90, { wert: 2.4 }), H('manometer', -3.2, 1.75, -4.4, -90, { wert: .8 }), H('manometer', -3.2, 1.75, -3.6, -90, { wert: 1.4 }), T('kohlehaufen', -4.4, -.6, 0, { g: 1.0, h: .65 }), T('tisch', -11.5, -4.9, 90, { b: 1.2, d: .6, stoff: 'holz_hell', ton: '#7a6a50' }), T('stuhl', -10.8, -4.9, -80), H('haengelampe', -6.4, 3.2, -4.6, 0, { l: .4, st: .7 }), T('kiste', -11.5, -2.0, 90), T('fass', -11.6, -.2, 0, { stoff: 'eisen', ton: '#a08070' }), T('fleck', -7.6, -4.2, 0, { g: 1.0, ton: '#15120f' }), H('buchstapel', -11.5, .76, -5.2, 0, { n: 3 })],
-    kameras: [{ p: [-3.5, 2.75, -5.9], zone: [-12, -6.3, -3, .5], fov: 62, blick: [-7.8, .8, -2.8], folge: .45 }, { p: [-11.5, 2.8, -5.85], zone: [-5.2, -6.3, -3, .5], fov: 56, blick: [-4.2, .9, -3], folge: .5 }],
+    kameras: [{ p: [-3.29, 2.1, -6.01], zone: [-12, -6.3, -3, .5], fov: 52, blick: [-9, 0.8, -2.6], folge: .45 }, { p: [-11.5, 2.8, -5.85], zone: [-5.2, -6.3, -3, .5], fov: 56, blick: [-4.2, .9, -3], folge: .5 }],
   },
   schlaf: {
     name: 'Dauerschlafsaal', stufe: -1, x0: -12, x1: -3, z0: -22, z1: -9.5, y: KG, h: 3.0, boden: 'bodenfliese', bf: '#98a498', decke: 'beton', wand: { unten: 'wandfliese', uh: 1.7, uf: '#8aa496', oben: 'putz', of: '#8a8c7c', sockel: 0, holz: 'eisen' },
@@ -277,12 +288,12 @@ const raeume = {
   abstieg: {
     name: 'Abstieg', stufe: -2, x0: -24, x1: -12.3, z0: -9, z1: -6.8, y: TK, h: 6.6, boden: 'stein', decke: 'fels', wand: { oben: 'ziegel', of: '#7a716a', sockel: 0, holz: 'eisen' }, dichte: 9,
     teile: [H('podest', -12.9, 4, -7.9, 0, { b: 1.2, d: 2.2, stoff: 'stein', kante: 'ziegel', massiv: 1, dick: 4 }), H('treppe', -13.5, 0, -7.9, 0, { weg: 1 }), T('treppe', -20.5, -7.9, -90, { b: 2.1, h: 4, l: 7, n: 24, stoff: 'stein', ton: '#a8a49a', voll: 1, wange: 'stein' }), H('rohr', 0, 0, 0, 0, { p: [[-12.5, 6.2, -6.95], [-20.6, 2.4, -6.95], [-23.9, 2.4, -6.95]], g: .1, stoff: 'messing' }), H('stumpen', -21.6, 0, -8.7, 0, { n: 5, st: 1.6 }), H('stumpen', -13.0, 4, -8.8, 0, { n: 4, st: 1.2 }), H('stumpen', -17.0, 2.0, -8.85, 0, { n: 3, st: .8, weg: 1 }), H('stalaktit', -22, 6.6, -7.9, 0, { l: 1.4 })],
-    kameras: [{ p: [-23.5, 3.6, -7.1], fov: 56, blick: [-15.5, 2.4, -8], folge: .55 }],
+    kameras: [{ p: [-23.5, 3.6, -7.1], fov: 56, blick: [-15.5, 2.4, -8], folge: .55 }, { p: [-17, 3.6, -7.2], zone: [-24.5, -10, -20, -6], fov: 56, blick: [-22, .8, -8], folge: .55 }],
   },
   quelle: {
     name: 'Quellkammer', stufe: -2, x0: -40, x1: -24.3, z0: -16, z1: .2, y: TK, h: 5.6, dichte: 9, boden: 'fels', bf: '#b0b8b8', decke: 'fels', df: '#8a9098', wand: { oben: 'fels', of: '#a0a8b0', sockel: 0, holz: 'eisen' }, spiegel: 1,
     teile: [T('quelle', -33.4, -7.9, 0, { g: 2.7, st: 1.3 }), ...[[-27, -13.4], [-27.2, -2.6], [-38.2, -13.2], [-38, -2.6]].map(([x, z], i) => T('saeule', x, z, 0, { h: 5.6, g: .3, stoff: 'stein', saat: i })), ...[[-29, -15, .9], [-31, -.6, .8], [-39.2, -8, 1.0], [-36.5, -15.2, .7], [-25.2, -14.8, .7], [-39.3, -5.0, .7], [-25.1, -.6, .8], [-35.4, -.5, .9]].map(([x, z, g], i) => T('stein', x, z, i * 40, { g, saat: i, h: 1 + (i % 3) * .5 })), ...[[-30, -5], [-36, -10], [-28, -10], [-37, -4], [-33, -12.5], [-32, -3]].map(([x, z], i) => T('stalaktit', x, z, 0, { y: 5.6, l: 1 + (i % 3) * .5, n: 6, saat: i })), T('liege', -29.0, -10.3, 60, { gurte: 1 }), T('infusion', -28.6, -11.4), H('rohr', 0, 0, 0, 0, { p: [[-24.4, 2.4, -6.95], [-27, 2.4, -6.95], [-29.6, 1.2, -7.4], [-30.4, .3, -7.6]], g: .1, stoff: 'messing' }), H('stumpen', -27.0, 0, -12.6, 0, { n: 6, st: 1.6 }), H('stumpen', -27.3, 0, -3.4, 0, { n: 6, st: 1.6 }), H('stumpen', -38.0, 0, -12.3, 0, { n: 5, st: 1.4 }), H('stumpen', -37.6, 0, -3.5, 0, { n: 5, st: 1.4 }), T('apparat', -26.0, -4.9, -60, { weg: 1 })],
-    kameras: [{ p: [-24.9, 4.2, -.6], fov: 60, blick: [-33, .4, -8.2], folge: .45 }],
+    kameras: [{ p: [-24.9, 4.2, -.6], fov: 60, blick: [-33, .4, -8.2], folge: .45 }, { p: [-27.27, 3.18, -6.88], zone: [-41, -16, -33.5, 1], fov: 50, blick: [-36.7, 0.8, -8.1], folge: .5 }],
   },
 };
 

@@ -170,7 +170,8 @@ export class Netz {
     const S = STOFFE[this.stoffName], e = this.E(); this.neu(); const b0 = e.zahl, h = 1e-3;
     const p0 = f(0, 0), wu = hypot(...sub(f(1, 0), p0)) || hypot(...sub(f(1, 1), f(0, 1))), wv = hypot(...sub(f(0, 1), p0)) || 1;
     for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) {
-      const u = i / nu, v = j / nv, p = f(u, v), a = sub(f(min(1, u + h), v), f(max(0, u - h), v)), b = sub(f(u, min(1, v + h)), f(u, max(0, v - h))), n = norm(kreuz(a, b));
+      const u = i / nu, v = j / nv, p = f(u, v), nr = (u, v) => kreuz(sub(f(min(1, u + h), v), f(max(0, u - h), v)), sub(f(u, min(1, v + h)), f(u, max(0, v - h)))); let q = nr(u, v);
+      if (hypot(...q) < 1e-9) q = nr(u + (u < .5 ? .01 : -.01), v + (v < .5 ? .01 : -.01)); const n = norm(q); // an Polen faellt alles auf einen Punkt: Nachbar nehmen
       const t = uv ? uv(u, v) : [u * wu / S.mx + this.versatz[0], v * wv / S.my + this.versatz[1]]; this.punkt(e, ...p, ...n, ...t);
     }
     for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) { const k = b0 + j * (nu + 1) + i; this.vier(e, k, k + 1, k + nu + 2, k + nu + 1); if (zwei) this.vier(e, k, k + nu + 1, k + nu + 2, k + 1); }

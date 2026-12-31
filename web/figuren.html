@@ -1,0 +1,9 @@
+<!DOCTYPE html><meta charset="utf-8"><title>Figuren</title><style>body{margin:0;background:#000}canvas{width:100vw;height:100vh;display:block}</style><canvas id="c"></canvas>
+<script type="module">
+// Entwicklerseite: Figuren in Studiolicht. Wird von web-tools/schau_figur.mjs gesteuert.
+import { Bild, THREE, G, texturen } from './js/grafik.js'; import { ladeFigur, Figur } from './js/figur.js';
+const bild = new Bild(document.getElementById('c'), { aa: 4 }), sz = new THREE.Scene(), F = []; G.uNebelD.value = 0; const cam = new THREE.PerspectiveCamera(30, innerWidth / innerHeight, .1, 60);
+window.zeige = async (o) => { for (const f of F) sz.remove(f.gruppe); F.length = 0; let i = 0; for (const e of o.f) { const f = new Figur(await ladeFigur(e.n), e.n); f.boden = () => 0; Object.assign(f.haltung, e.h || {}); const n = o.f.length, x = (i - (n - 1) / 2) * (o.abst || 1.1); f.setze(x, 0, 0, e.d || 0); if (e.roh) f.gruppe.updateMatrixWorld(true); else { const v = e.v || 0, T = e.t ?? 1.5; let z = -v * T; f.setze(x + z * Math.sin(e.d || 0), 0, z * Math.cos(e.d || 0), e.d || 0); f.t = 3; if (e.a) f.mach(e.a, 1); for (let k = 0; k < T * 60; k++) { z += v / 60; f.pos.x = x + z * Math.sin(e.d || 0); f.pos.z = z * Math.cos(e.d || 0); if (e.a && f.akt) f.akt.t = e.at - 1 / 60; f.schritt(1 / 60); } } const s = (r, g, b, h) => new THREE.Vector4(r, g, b, h); f.mat.uniforms.uSonde.value = [s(1.1, .8, .5, 0), s(.05, .07, .1, .4), s(.7, .6, .5, .3), s(.12, .1, .08, 0), s(.9, .75, .6, .15), s(.1, .12, .15, .5)]; sz.add(f.gruppe); F.push(f); i++; }
+  bild.groesse(innerWidth, innerHeight, 1); cam.fov = o.fov || 30; cam.updateProjectionMatrix(); cam.position.set(...(o.p || [0, 1.1, 5])); cam.lookAt(...(o.b || [0, .9, 0])); cam.updateMatrixWorld(); bild.schatten(sz, false, null); G.uSpK.value = 0; bild.ende.bel.value = o.bel || 1.6; bild.zeichne(sz, cam); return bild.zahlen; };
+window.bereit = true;
+</script>

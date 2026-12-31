@@ -248,11 +248,11 @@ def risse(N, n, seed, breite=.006):
 def putz():
     N = 512
     a, b = fbm(N, 4, 6, 121), fbm(N, 40, 3, 122)
-    k = risse(N, 26, 123, .008); fl = glatt(.55, .95, fbm(N, 3, 6, 125))
+    k = risse(N, 34, 123, .0035) * .22; fl = glatt(.55, .95, fbm(N, 3, 6, 125))
     ab = glatt(.74, .77, fbm(N, 5, 6, 127, gain=.6))
     c = mix(rgb('#c3bcae'), rgb('#a49c8c'), a); c = mix(c, c * np.array([.72, .64, .50]), fl * .55)
     c = mix(c, rgb('#857a6a') * (.8 + .4 * b[..., None]), ab * .85); c *= (1 - .55 * k)[..., None]
-    speichern('putz', c, a * .8 + b * .5 - ab * 2.6 - k * 1.6, .82 + .1 * b, 1.5)
+    speichern('putz', c, a * .8 + b * .5 - ab * 2.6 - k * .7, .82 + .1 * b, 1.3)
 
 def beton():
     N = 512
@@ -319,13 +319,13 @@ def schach(N=1024):
 def steinplatten():
     N = 512; n = 4
     y, x = np.mgrid[0:N, 0:N] / N; v = fbm(N, 14, 3, 161) - .5
-    fy, fx = (y * n + v * .07) % 1, (x * n + v * .07) % 1
-    z = rng(7).random((n, n, 3))[(np.floor(y * n + v * .07).astype(int)) % n, (np.floor(x * n + v * .07).astype(int)) % n]
-    d = np.minimum(np.minimum(fx, 1 - fx), np.minimum(fy, 1 - fy)); st = glatt(.012, .05, d)
+    fy, fx = (y * n + v * .025) % 1, (x * n + v * .025) % 1
+    z = rng(7).random((n, n, 3))[(np.floor(y * n + v * .025).astype(int)) % n, (np.floor(x * n + v * .025).astype(int)) % n]
+    d = np.minimum(np.minimum(fx, 1 - fx), np.minimum(fy, 1 - fy)); st = glatt(.006, .024, d)
     a, b = fbm(N, 8, 6, 162), fbm(N, 50, 2, 163)
     c = mix(rgb('#7d776c'), rgb('#545048'), a * .6 + z[..., 0] * .4) * (.85 + .25 * b)[..., None]
     nass = glatt(.5, .85, fbm(N, 4, 5, 164)); c = mix(c, c * .6, nass * .6); c = mix(rgb('#26231f'), c, st)
-    speichern('stein', c, st * 2 + a * 1.2 + b * .4 + (z[..., 1] - .5) * fx, .8 - .5 * nass, 1.5)
+    speichern('stein', c, st * 1.6 + a * 1.2 + b * .3 + (z[..., 1] - .5) * fx, .85 - .35 * nass, 1.2)
 
 def fels():
     N = 512

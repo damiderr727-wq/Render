@@ -38,6 +38,8 @@ export const STOFFE = {
   leinen:    { tex: 'leinen', m: .9, zwei: 1 },
   samt:      { tex: 'samt', m: .8, zwei: 1 },
   leder:     { tex: 'leder', m: .7 },
+  figur:     { rau: 1.25, zwei: 1 },
+  fleck:     { f: [.16, .13, .12], rau: .55, geist: 1 },
   polster:   { tex: 'polster', m: 1.6 },
   buecher:   { tex: 'buecher', m: [.9, .72] },
   teppich_rot:  { tex: 'teppich_rot', m: 1 }, teppich_blau: { tex: 'teppich_blau', m: 1 },

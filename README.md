@@ -52,6 +52,7 @@ node web-tools/pruef_licht.mjs            # Licht passt zum Raum
 node web-tools/pruef_wege.mjs             # alles erreichbar, jede Tuer begehbar
 node web-tools/pruef_kameras.mjs          # Figur ueberall im Bild
 node web-tools/pruef_stellen.mjs          # jede Stelle ist zu sehen
+node web-tools/pruef_tueren.mjs            # jede Tuer begehbar, Fluegel verdeckt nichts
 node web-tools/pruef_editor.mjs           # Editor mit echten Eingaben
 node web-tools/pruef_bedienung.mjs        # Stick, Knopfgroessen, fuenf Bildschirme
 sh   web-tools/durchspielen_viele.sh      # ein Programm spielt das Spiel sechsmal durch

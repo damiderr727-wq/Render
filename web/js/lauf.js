@@ -6,7 +6,7 @@ export class Lauf {
   bei(x, y, z) { let b = null, bd = 1e9; for (const id in this.haus.raeume) { const r = this.haus.raeume[id]; if (y < r.y - .6 || y > r.y + r.h - .3) continue; const dx = max(r.x0 - x, x - r.x1, 0), dz = max(r.z0 - z, z - r.z1, 0), d = hypot(dx, dz); if (d < bd) { bd = d; b = id; } } return bd < .4 ? b : null; }
   nachbarn(id) { return this.tueren.filter(t => t.o.b && (t.o.a === id || t.o.b === id)).map(t => t.o.a === id ? t.o.b : t.o.a); }
   tuer(id) { return this.tueren.find(t => t.id === id); }
-  oeffne(t, px, pz) { t.seite = (px - t.x) * t.N.x + (pz - t.z) * t.N.z > 0 ? 1 : -1; t.ziel = 1; } schliesse(t) { t.ziel = 0; }
+  oeffne(t, px, pz) { t.seite = (px - t.x) * t.N.x + (pz - t.z) * t.N.z > 0 ? -1 : 1; if (t.wahl && t.wahl.k[t.seite] > t.wahl.k[-t.seite]) t.seite *= -1; t.ziel = 1; } schliesse(t) { t.ziel = 0; }
 
   // ------------------------------------------------ Kollision und Boden
   umgebung(id) { const l = [id]; for (const t of this.tueren) if (t.o.b && (t.o.a === id || t.o.b === id)) l.push(t.o.a === id ? t.o.b : t.o.a); return l.filter(q => this.raeume[q]).map(q => this.raeume[q]); }
@@ -34,3 +34,10 @@ export function kamWahl(r, p, alt = -1) {
   for (let i = 0; i < K.length; i++) { const o = kamOrt(r, K[i]).p, d = hypot(o[0] - p.x, (o[1] - p.y - 2) * 3, o[2] - p.z); if (d < ba) { ba = d; b = i; } } return b;
 }
 export const kamZiel = (r, k, p) => { const { b } = kamOrt(r, k), f = k.folge ?? .5; return [b[0] + (p.x - b[0]) * f, b[1] + (p.y + 1.05 - b[1]) * f, b[2] + (p.z - b[2]) * f]; };
+/** Anschlag und Schwenkrichtung einer Tuer so waehlen, dass der offene Fluegel der Kamera die Figur nicht verdeckt.
+    s: Band bei lokal -x oder +x; k[seite]: Zahl der verdeckten Wegpunkte, wenn der Fluegel zur Seite +N oder -N schwingt */
+export function anschlag(haus, t, doppelt) {
+  const c = Math.cos(t.ry), q = Math.sin(t.ry), w = doppelt ? t.breite / 2 : t.breite, P = []; for (const id of [t.o.a, t.o.b]) { const r = id && haus.raeume[id]; if (!r || !r.kameras.length) continue; const vorn = ((r.x0 + r.x1) / 2 - t.x) * t.N.x + ((r.z0 + r.z1) / 2 - t.z) * t.N.z > 0 ? 1 : -1; for (let a = .1; a < 1.3; a += .1) { const p = { x: t.x + t.N.x * a * vorn, y: t.y, z: t.z + t.N.z * a * vorn }; P.push([kamOrt(r, r.kameras[kamWahl(r, p)]).p, p]); } }
+  const zu = (C, p, s, seite) => { const hx = t.x + c * s * t.breite / 2, hz = t.z - q * s * t.breite / 2, ex = t.N.x * seite, ez = t.N.z * seite, dx = p.x - C[0], dz = p.z - C[2], D = dx * ez - dz * ex; if (abs(D) < 1e-6) return 0; const f = ((hx - C[0]) * ez - (hz - C[2]) * ex) / D, l = ((C[0] + dx * f - hx) * ex + (C[2] + dz * f - hz) * ez); if (f <= 0 || f >= 1 || l < 0 || l > w) return 0; for (const h of [.5, 1.1, 1.6]) { const y = C[1] + (p.y + h - C[1]) * f - t.y; if (y < 0 || y > t.h) return 0; } return 1; };
+  const wert = (L, seite) => P.reduce((n, [C, p]) => n + (L.some(s => zu(C, p, s, seite)) ? 1 : 0), 0); let b = null; for (const L of doppelt ? [[-1, 1]] : [[-1], [1]]) { const k = { 1: wert(L, 1), '-1': wert(L, -1) }, g = min(k[1], k[-1]) * 100 + max(k[1], k[-1]); if (!b || g < b.g) b = { g, s: L[0], k }; } return b;
+}

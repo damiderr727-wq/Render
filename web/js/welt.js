@@ -2,7 +2,7 @@
 import { baueRaum, baueFrei, oeffnungen, wandort, raumhash } from './bau.js';
 import { THREE, G, raumwerte, netze, dunst, weg, LADEN, leerC } from './grafik.js';
 import { LSKALA, SSKALA } from './back.js';
-import { Lauf } from './lauf.js';
+import { Lauf, anschlag } from './lauf.js';
 
 const { min, max, abs, hypot, cos, sin, PI, floor } = Math;
 
@@ -54,16 +54,16 @@ export class Welt extends Lauf {
   baueTueren() {
     for (const t of this.tueren) weg(t.gruppe); this.tueren = [];
     for (const o of this.haus.oeffnungen) { if (o.typ === 'fenster' || o.weg) continue; const e = oeffnungen(this.haus, o.a).find(q => q.id === o.id), r = this.haus.raeume[o.a], [x, y, z, ry] = wandort(r, e.seite, e.s, e.y0, -.15), dop = o.breite > 1.25, bb = dop ? o.breite / 2 : o.breite, g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = ry; const W = raumwerte(r), bl = []; W.uSonde = { value: Array.from({ length: 6 }, () => new THREE.Vector4(.02, .02, .02, .03)) };
-      for (const s of dop ? [-1, 1] : [-1]) { const m = baueFrei(n => tuerblatt(n, o.typ, bb, o.h), 5), q = netze(m, W, { bewegt: true }); q.traverse(k => { if (k.material) k.material.uniforms.uSonde = W.uSonde; k.layers.enable(0); }); const h = new THREE.Group(); h.position.x = s * o.breite / 2; if (s > 0) h.scale.x = -1; h.add(q); g.add(h); bl.push({ h, s }); }
-      g.visible = false; g.updateMatrixWorld(true); this.szene.add(g); const N = new THREE.Vector3(0, 0, 1).applyAxisAngle(new THREE.Vector3(0, 1, 0), ry);
-      this.tueren.push({ id: o.id, o, x, y, z, ry, N, breite: o.breite, h: o.h, gruppe: g, blaetter: bl, W, auf: 0, ziel: 0, schloss: o.schloss || null, seite: 1, qu: abs(N.x) < .5 }); }
+      const N = new THREE.Vector3(0, 0, 1).applyAxisAngle(new THREE.Vector3(0, 1, 0), ry), wahl = anschlag(this.haus, { x, y, z, ry, N, o, breite: o.breite, h: o.h }, dop); for (const s of dop ? [-1, 1] : [wahl.s]) { const m = baueFrei(n => tuerblatt(n, o.typ, bb, o.h), 5), q = netze(m, W, { bewegt: true }); q.traverse(k => { if (k.material) k.material.uniforms.uSonde = W.uSonde; k.layers.enable(0); }); const h = new THREE.Group(); h.position.x = s * o.breite / 2; if (s > 0) h.scale.x = -1; h.add(q); g.add(h); bl.push({ h, s }); }
+      g.visible = false; g.updateMatrixWorld(true); this.szene.add(g);
+      this.tueren.push({ id: o.id, o, x, y, z, ry, N, breite: o.breite, h: o.h, gruppe: g, blaetter: bl, W, auf: 0, ziel: 0, schloss: o.schloss || null, seite: 1, wahl, qu: abs(N.x) < .5 }); }
   }
   tuerLicht(t) { const a = this.raeume[t.o.a], b = this.raeume[t.o.b], y = t.y + 1.2, A = a && a.sonden ? this.sonde(t.o.a, t.x + t.N.x * .6, y, t.z + t.N.z * .6) : null, B = b && b.sonden ? this.sonde(t.o.b, t.x - t.N.x * .6, y, t.z - t.N.z * .6) : null, U = t.W.uSonde.value, la = a && a.an ? 1 : 0, lb = b && b.an ? 1 : 0; if (!A && !B) return; for (let s = 0; s < 6; s++) { const ax = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]][s], c = ax[0] * t.N.x + ax[2] * t.N.z, k = !B ? 1 : !A ? 0 : c > .5 ? 1 : c < -.5 ? 0 : .5, v = [0, 0, 0, 0]; for (let i = 0; i < 4; i++) v[i] = (A ? A[s * 4 + i] * k * (i < 3 ? la : 1) : 0) + (B ? B[s * 4 + i] * (1 - k) * (i < 3 ? lb : 1) : 0); U[s].set(...v); } const q = a || b; t.W.uCube.value = q.W.uCube.value; t.W.uCubeK.value = q.W.uCubeK.value * .7; }
   sichtbar(orte) { // orte: Raeume, die auf jeden Fall zu sehen sind; dazu alles hinter offenen Tueren
     const s = new Set(orte.filter(Boolean)); let rand = [...s]; for (let d = 0; d < 2; d++) { const neu = []; for (const t of this.tueren) if (t.auf > .02 && t.o.b) for (const [a, b] of [[t.o.a, t.o.b], [t.o.b, t.o.a]]) if (rand.includes(a) && !s.has(b)) { s.add(b); neu.push(b); } rand = neu; }
     for (const id of s) this.raum(id); for (const id in this.raeume) this.raeume[id].gruppe.visible = s.has(id); for (const t of this.tueren) { t.gruppe.visible = s.has(t.o.a) || s.has(t.o.b); } this.sicht = s; return s;
   }
-  tick(dt) { for (const t of this.tueren) if (t.auf !== t.ziel) { t.auf = t.ziel > t.auf ? min(t.ziel, t.auf + dt * 1.7) : max(t.ziel, t.auf - dt * 1.7); const k = t.auf * t.auf * (3 - 2 * t.auf); for (const b of t.blaetter) b.h.rotation.y = k * 1.65 * -b.s * t.seite * -1; t.gruppe.updateMatrixWorld(true); } }
+  tick(dt) { for (const t of this.tueren) if (t.auf !== t.ziel) { t.auf = t.ziel > t.auf ? min(t.ziel, t.auf + dt * 1.7) : max(t.ziel, t.auf - dt * 1.7); const k = t.auf * t.auf * (3 - 2 * t.auf); for (const b of t.blaetter) b.h.rotation.y = k * (t.blaetter.length > 1 ? 2.55 : 1.65) * -b.s * t.seite * -1; t.gruppe.updateMatrixWorld(true); } }
 
   // ------------------------------------------------ Lichtsonden
   sonde(id, x, y, z, out = new Float32Array(24)) {

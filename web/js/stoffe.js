@@ -10,10 +10,10 @@ export const farbe = h => Array.isArray(h) ? h : hex(h);
 export const STOFFE = {
   dielen:    { tex: 'dielen', m: 1.7 },
   parkett:   { tex: 'parkett', m: 1.15 },
-  holz:      { tex: 'holz', m: 1.1 },
+  holz:      { tex: 'holz', m: 1.1, f: [.80, .85, .88] },
   holz_rot:  { tex: 'holz', m: 1.1, f: [1.5, .82, .62], rau: .7 },
   holz_schwarz: { tex: 'holz', m: 1.1, f: [.30, .27, .25], rau: .55 },
-  holz_hell: { tex: 'holz_hell', m: 1.3 },
+  holz_hell: { tex: 'holz_hell', m: 1.3, f: [.84, .90, .96] },
   taefelung: { tex: 'taefelung', m: [.78, 1.1] },
   tapete:    { tex: 'tapete', m: 1.05 },
   streif:    { tex: 'tapete_streif', m: .9 },

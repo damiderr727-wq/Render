@@ -28,8 +28,9 @@ export const kamOrt = (r, k) => { const y = r.kabs ? 0 : r.y; return { p: [k.p[0
 export const inZone = (r, k, p, rand = 0) => { const y = r.kabs ? 0 : r.y; if (k.zone && (p.x < k.zone[0] - rand || p.z < k.zone[1] - rand || p.x > k.zone[2] + rand || p.z > k.zone[3] + rand)) return false; return !(k.y && (p.y < k.y[0] + y - rand * .3 || p.y > k.y[1] + y + rand * .3)); };
 /** Kamera fuer einen Standort. Die laufende bleibt, bis der Spieler ihre Zone deutlich verlaesst */
 export function kamWahl(r, p, alt = -1) {
-  const K = r.kameras; if (alt >= 0 && K[alt] && inZone(r, K[alt], p, .3)) return alt; let b = -1, ba = 1e9;
-  for (let i = 0; i < K.length; i++) if (inZone(r, K[i], p)) { const z = K[i].zone, a = (z ? (z[2] - z[0]) * (z[3] - z[1]) : 1e6) * (K[i].y ? 1 : 1.01); if (a < ba) { ba = a; b = i; } } // kleinste passende Zone gewinnt
-  if (b < 0) for (let i = 0; i < K.length; i++) { const o = kamOrt(r, K[i]).p, d = hypot(o[0] - p.x, (o[1] - p.y - 2) * 3, o[2] - p.z); if (d < ba) { ba = d; b = i; } } return b;
+  // Kleinste passende Zone gewinnt. Die laufende Kamera darf .3 m ueberziehen, eine neue muss .12 m tief betreten sein: kein Flackern an der Grenze
+  const K = r.kameras, gr = k => k.zone ? (k.zone[2] - k.zone[0]) * (k.zone[3] - k.zone[1]) * (k.y ? 1 : 1.01) : 1e6; let b = -1, ba = 1e9;
+  for (const tief of alt >= 0 ? [-.12, 0] : [0]) { for (let i = 0; i < K.length; i++) if (inZone(r, K[i], p, i === alt ? .3 : tief)) { const a = gr(K[i]) * (i === alt ? .999 : 1); if (a < ba) { ba = a; b = i; } } if (b >= 0) return b; }
+  for (let i = 0; i < K.length; i++) { const o = kamOrt(r, K[i]).p, d = hypot(o[0] - p.x, (o[1] - p.y - 2) * 3, o[2] - p.z); if (d < ba) { ba = d; b = i; } } return b;
 }
 export const kamZiel = (r, k, p) => { const { b } = kamOrt(r, k), f = k.folge ?? .5; return [b[0] + (p.x - b[0]) * f, b[1] + (p.y + 1.05 - b[1]) * f, b[2] + (p.z - b[2]) * f]; };

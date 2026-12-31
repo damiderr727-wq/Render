@@ -14,7 +14,7 @@ export function hash(s) { let h = 2166136261; for (let i = 0; i < s.length; i++)
 export function oeffnungen(haus, id) {
   const r = haus.raeume[id], out = [];
   haus.oeffnungen.forEach((o, nr) => {
-    if (o.a !== id && o.b !== id) return;
+    if (o.weg || (o.a !== id && o.b !== id)) return;
     const w = o.a === id ? o.w : GEGEN[o.w], ra = haus.raeume[o.a], y = (o.y ?? ra.y) + (o.u || 0) - r.y;
     const s = w === 'n' ? o.p - r.x0 : w === 's' ? r.x1 - o.p : w === 'w' ? r.z1 - o.p : o.p - r.z0;
     out.push({ ...o, nr, seite: w, s, y0: y, nachbar: o.a === id ? o.b : o.a, b: o.breite, tuer: o.typ !== 'fenster' });
@@ -112,11 +112,11 @@ function fenster(n, o, r) {
 }
 
 /** Kompletter Raum */
-export function baueRaum(haus, id, { ohne = null } = {}) {
+export function baueRaum(haus, id) {
   const r = haus.raeume[id], n = new Netz(r.dichte || 13); n.zz = zufall(parseInt(hash(id), 36));
   huelle(n, haus, r, id);
   (r.teile || []).forEach((t, i) => {
-    if (t.weg) return; if (ohne !== null && i === ohne) return;
+    if (t.weg) return;
     const f = TEILE[t.t]; if (!f) { console.warn('Teil unbekannt:', t.t); return; }
     n.wer = i + 1; n.zz = zufall(parseInt(hash(id + ':' + t.t + ':' + (t.saat ?? 0)), 36) + i * 7919);
     n.bei(t.x || 0, (t.y || 0) + r.y, t.z || 0, (t.r || 0) * Math.PI / 180, () => f(n, t, r), t.s || 1);
@@ -146,5 +146,6 @@ export function packe(n) {
 /** Fingerabdruck: aendert sich am Raum etwas, ist sein Licht veraltet. */
 export function raumhash(haus, id) {
   const r = { ...haus.raeume[id] }; for (const k of ['kameras', 'name', 'nebel', 'stufe', 'hall', 'gruppe']) delete r[k];
-  return hash(JSON.stringify([r, haus.oeffnungen.filter(o => o.a === id || o.b === id).map(o => { const { schloss, name, id: i, ...q } = o; return q; })]));
+  let n = r.teile.length; while (n && r.teile[n - 1].weg) n--; r.teile = r.teile.slice(0, n).map(t => t.weg ? 0 : t);   // geloeschte zaehlen nur, wenn sie die Reihenfolge verschieben
+  return hash(JSON.stringify([r, haus.oeffnungen.filter(o => !o.weg && (o.a === id || o.b === id)).map(o => { const { schloss, name, id: i, ...q } = o; return q; })]));
 }

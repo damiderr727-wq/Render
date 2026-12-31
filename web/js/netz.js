@@ -57,10 +57,11 @@ export class Netz {
   tri(e, a, b, c) { e.i.push(a, b, c); e.wer.push(this.wer); }
   vier(e, a, b, c, d) { this.tri(e, a, b, c); this.tri(e, a, c, d); }
 
+  // M/NW: Lage im Raum, der Lichtbacker misst in Weltkoordinaten.
   // ---- Architekturtafel mit Lightmap. o Ursprung, U nach rechts, V nach oben, Normale U x V.
   // loecher: [x,y,w,h]; zonen: [{bis, stoff, ton}] von unten; ohne zonen gilt der aktuelle Stoff
   tafel(o, U, V, w, h, { loecher = [], zonen = null, uv0 = [0, 0], dicht = 1, dreh = 0, ganz = 0 } = {}) {
-    const N = kreuz(U, V), T = { o, U, V, N, w, h, d: this.dichte * dicht, wer: this.wer }; this.tafeln.push(T); const id = this.tafeln.length - 1;
+    const N = kreuz(U, V), T = { o, U, V, N, w, h, d: this.dichte * dicht, wer: this.wer, M: this.M, NW: this.D(...N) }; this.tafeln.push(T); const id = this.tafeln.length - 1;
     const z = zonen || [{ bis: h, stoff: this.stoffName, ton: this.ton }];
     const xs = new Set([0, w]), ys = new Set([0, h]);
     for (const l of loecher) { xs.add(min(w, max(0, l[0]))); xs.add(min(w, max(0, l[0] + l[2]))); ys.add(min(h, max(0, l[1]))); ys.add(min(h, max(0, l[1] + l[3]))); }

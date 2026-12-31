@@ -24,22 +24,26 @@ export class Welt extends Lauf {
 
   // ------------------------------------------------ Raeume
   raum(id) { return this.raeume[id] || this.baue(id); }
-  baue(id, ohne = null) {
-    const r = this.haus.raeume[id], alt = this.raeume[id], m = baueRaum(this.haus, id, { ohne }), W = alt ? alt.W : raumwerte(r); if (alt) { weg(alt.gruppe); W.uRMin.value.set(r.x0, r.y, r.z0); W.uRMax.value.set(r.x1, r.y + r.h, r.z1); W.uRMit.value.set((r.x0 + r.x1) / 2, r.y + min(1.7, r.h / 2), (r.z0 + r.z1) / 2); }
+  baue(id) {
+    const r = this.haus.raeume[id], alt = this.raeume[id], m = baueRaum(this.haus, id), W = alt ? alt.W : raumwerte(r); if (alt) { weg(alt.gruppe); W.uRMin.value.set(r.x0, r.y, r.z0); W.uRMax.value.set(r.x1, r.y + r.h, r.z1); W.uRMit.value.set((r.x0 + r.x1) / 2, r.y + min(1.7, r.h / 2), (r.z0 + r.z1) / 2); }
     const g = new THREE.Group(); g.name = id; g.add(netze(m, W), dunst(m, r, W)); g.visible = false; g.updateMatrixWorld(true); this.szene.add(g);
     const R = this.raeume[id] = { id, r, m: { ...m, teile: null }, modell: m, W, gruppe: g, hash: raumhash(this.haus, id), licht: 0, sonden: alt && alt.sonden, wuerfel: alt && alt.wuerfel, wuerfelAlt: true, warte: null };
-    if (ohne === null) R.warte = this.licht(R); else if (alt) { R.licht = alt.licht; } this.lampen(R); return R;
+    R.bauTeile = r.teile.slice(); R.bauOeff = this.haus.oeffnungen.slice(); R.warte = this.licht(R); this.lampen(R); this.beiBau && this.beiBau(R); return R;
   }
   async licht(R) {
-    const id = R.id, g = this.gebacken[id], s = this.sonden[id];
-    if (g && g.h === R.hash) { this.setzeLicht(R, g.tex, g); return; }
+    const id = R.id, g = (this.gebacken[id] || []).find(q => q.h === R.hash), s = this.sonden[id];
+    if (g) { this.setzeLicht(R, g.tex, g); return; }
     const passt = s && s.W === R.m.W && s.H === R.m.H && s.v === R.m.vzahl;
-    if (passt) { const t = new THREE.Texture(); t.colorSpace = THREE.NoColorSpace; t.flipY = false; t.generateMipmaps = false; t.minFilter = t.magFilter = THREE.LinearFilter; LADEN.soll++; await new Promise(ok => { const i = new Image(); i.onload = () => { t.image = i; t.needsUpdate = true; ok(); }; i.onerror = () => ok(); i.src = `licht/${id}.png`; }); LADEN.ist++; LADEN.bei && LADEN.bei(); if (this.raeume[id] !== R) return; if (t.image) { const b = atob(s.d), d = new Uint8Array(b.length); for (let i = 0; i < d.length; i++) d[i] = b.charCodeAt(i); this.setzeLicht(R, t, { nx: s.n[0], ny: s.n[1], nz: s.n[2], d }); } }
+    if (!passt) this.notlicht(R);
+    if (passt) { const t = new THREE.Texture(); t.colorSpace = THREE.NoColorSpace; t.flipY = false; t.generateMipmaps = false; t.minFilter = t.magFilter = THREE.LinearFilter; LADEN.soll++; await new Promise(ok => { const i = new Image(); i.onload = () => { t.image = i; t.needsUpdate = true; ok(); }; i.onerror = () => ok(); i.src = `licht/${id}.png`; }); LADEN.ist++; LADEN.bei && LADEN.bei(); if (this.raeume[id] !== R) return; if (t.image) { const b = atob(s.d), d = new Uint8Array(b.length); for (let i = 0; i < d.length; i++) d[i] = b.charCodeAt(i); this.setzeLicht(R, t, { nx: s.n[0], ny: s.n[1], nz: s.n[2], d }); if (s.h === R.hash) this.merke(id, { h: R.hash, tex: t, nx: s.n[0], ny: s.n[1], nz: s.n[2], d }); } }
     if ((!passt || s.h !== R.hash) && this.beiBacken) this.beiBacken(R);
   }
-  setzeLicht(R, tex, s) { R.W.uLm.value = tex; R.W.uLmG.value.set(R.m.W * 2, R.m.H); R.sonden = s; R.licht = 1; R.wuerfelAlt = true; }
+  /** Solange kein passendes Licht da ist: gleichmaessig matt statt schwarz oder verrutscht */
+  notlicht(R) { const n = 2 * R.m.W * R.m.H, d = new Uint8Array(n * 4), B = 2 * R.m.W; for (let i = 0; i < n; i++) { const l = i % B < R.m.W; d[i * 4] = l ? 62 : 56; d[i * 4 + 1] = l ? 56 : 128; d[i * 4 + 2] = l ? 48 : 128; d[i * 4 + 3] = 255; } const t = new THREE.DataTexture(d, B, R.m.H); t.needsUpdate = true; R.W.uLm.value = t; R.W.uLmG.value.set(B, R.m.H); R.not = t; R.wuerfelAlt = true; }
+  merke(id, g) { const L = this.gebacken[id] ||= []; L.unshift(g); while (L.length > 4) { const a = L.pop(); if (this.raeume[id]?.W.uLm.value !== a.tex) a.tex.dispose(); } }
+  setzeLicht(R, tex, s) { if (R.not) { R.not.dispose(); R.not = null; } R.W.uLm.value = tex; R.W.uLmG.value.set(R.m.W * 2, R.m.H); R.sonden = s; R.licht = 1; R.wuerfelAlt = true; }
   /** Ergebnis des Lichtbackers aus dem Worker uebernehmen */
-  uebernimm(id, h, e) { const R = this.raeume[id]; if (!R || R.hash !== h) return; const t = new THREE.DataTexture(e.bild, e.B, e.H); t.magFilter = t.minFilter = THREE.LinearFilter; t.needsUpdate = true; const g = { h, tex: t, ...e.sonden }; if (this.gebacken[id]) this.gebacken[id].tex.dispose(); this.gebacken[id] = g; this.setzeLicht(R, t, g); }
+  uebernimm(id, h, e, neubau) { const t = new THREE.DataTexture(e.bild, e.B, e.H); t.magFilter = t.minFilter = THREE.LinearFilter; t.needsUpdate = true; this.gebacken[id] = (this.gebacken[id] || []).filter(q => q.h !== h || (q.tex.dispose(), false)); this.merke(id, { h, tex: t, ...e.sonden }); const R = this.raeume[id]; if (!R) return; if (R.hash === h) this.setzeLicht(R, t, this.gebacken[id][0]); else if (neubau && raumhash(this.haus, id) === h) this.baue(id); this.beiLicht && this.beiLicht(id); }
   lampen(R) { R.an = !R.r.strom || this.strom; }
   setzeStrom(an) { this.strom = an; for (const R of Object.values(this.raeume)) { this.lampen(R); R.wuerfelAlt = true; } }
 
@@ -49,7 +53,7 @@ export class Welt extends Lauf {
   // ------------------------------------------------ Tueren
   baueTueren() {
     for (const t of this.tueren) weg(t.gruppe); this.tueren = [];
-    for (const o of this.haus.oeffnungen) { if (o.typ === 'fenster') continue; const e = oeffnungen(this.haus, o.a).find(q => q.id === o.id), r = this.haus.raeume[o.a], [x, y, z, ry] = wandort(r, e.seite, e.s, e.y0, -.15), dop = o.breite > 1.25, bb = dop ? o.breite / 2 : o.breite, g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = ry; const W = raumwerte(r), bl = []; W.uSonde = { value: Array.from({ length: 6 }, () => new THREE.Vector4(.02, .02, .02, .03)) };
+    for (const o of this.haus.oeffnungen) { if (o.typ === 'fenster' || o.weg) continue; const e = oeffnungen(this.haus, o.a).find(q => q.id === o.id), r = this.haus.raeume[o.a], [x, y, z, ry] = wandort(r, e.seite, e.s, e.y0, -.15), dop = o.breite > 1.25, bb = dop ? o.breite / 2 : o.breite, g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = ry; const W = raumwerte(r), bl = []; W.uSonde = { value: Array.from({ length: 6 }, () => new THREE.Vector4(.02, .02, .02, .03)) };
       for (const s of dop ? [-1, 1] : [-1]) { const m = baueFrei(n => tuerblatt(n, o.typ, bb, o.h), 5), q = netze(m, W, { bewegt: true }); q.traverse(k => { if (k.material) k.material.uniforms.uSonde = W.uSonde; k.layers.enable(0); }); const h = new THREE.Group(); h.position.x = s * o.breite / 2; if (s > 0) h.scale.x = -1; h.add(q); g.add(h); bl.push({ h, s }); }
       g.visible = false; g.updateMatrixWorld(true); this.szene.add(g); const N = new THREE.Vector3(0, 0, 1).applyAxisAngle(new THREE.Vector3(0, 1, 0), ry);
       this.tueren.push({ id: o.id, o, x, y, z, ry, N, breite: o.breite, h: o.h, gruppe: g, blaetter: bl, W, auf: 0, ziel: 0, schloss: o.schloss || null, seite: 1, qu: abs(N.x) < .5 }); }

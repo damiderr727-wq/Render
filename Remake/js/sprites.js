@@ -1,0 +1,102 @@
+'use strict';
+// Gegner, Figuren, Requisiten. Jede Zeichnung ist eine Funktion der Phase 0..1;
+// gebacken wird beim ersten Gebrauch. Blickrichtung rechts, Anker unten Mitte.
+
+const INK = hex('#120a18');
+const C_ = {
+  moos: ramp('10261f 1c4a38 2f7a4c 6cb55c c4e27c'), rind: ramp('1b1420 38283a 5e4450 8f6d68 c9a88a'), bein: ramp('4a3a4a 8a7478 c9b8a8 f2e8d0 fffaf0'),
+  falt: ramp('2a1e3c 54406c 8a70a0 c9b0cc fbeef0'), eis: ramp('1a2450 2c4c8c 3f8cc0 84d4e0 eaffff'), lila: ramp('2c1440 5c2878 a04cb0 e68cd8 ffe0f8'),
+  stahl: ramp('1c2036 363e5e 606c90 9aa8bc e4ecec'), gold: ramp('4a2c28 8a5530 cc8c3c f6cc6a fff4c0'), robe: ramp('0e0a1e 1e1638 382a60 5e4a90 9c86c8'), asche: ramp('141018 2c2430 54464e 948078 dccab0'), feder: ramp('0e1020 1c2238 343e5c 5c6c8c 9cb0c0'),
+};
+const eye = (b, x, y, c, w = 2, h = 2) => b.rect(Math.round(x), Math.round(y), w, h, hex(c));
+// runder Koerper mit Licht von links oben
+const blob = (b, x, y, rx, ry, r, tex = 0, sd = 1) => b.disc(x, y, rx, (u, v, X, Y) => pick(r, clamp(.56 - v * .42 - u * .22 + (tex ? (noise(X * .5, Y * .5, sd) - .5) * tex : 0), 0, 1), X, Y), ry);
+
+const ART = {
+  kriecher: { w: 36, h: 26, n: 6, walk(b, f) {
+    const s = f * TAU; for (let i = 0; i < 4; i++) { const x = 9 + i * 5, l = Math.sin(s + i * 1.7); b.line(x, 19, x + l * 2, 24 - Math.max(0, Math.cos(s + i * 1.7)) * 2, C_.rind[2]); }
+    blob(b, 17, 15 + Math.sin(s * 2) * .6, 11, 7, C_.moos, .5); for (let i = 0; i < 6; i++) b.line(9 + i * 3, 9 + Math.abs(i - 2.5) * 1.1, 7 + i * 3, 4 + Math.abs(i - 2.5) * 1.2, C_.moos[i % 2 ? 3 : 4]);
+    blob(b, 28, 18, 5, 4.4, C_.bein); eye(b, 29, 16, '#120a18', 2, 3); b.set(27, 21, C_.bein[0]); b.line(30, 13, 33, 10 + Math.sin(s), C_.bein[2]); } },
+  falter: { w: 40, h: 34, n: 6, walk(b, f) {
+    const a = Math.sin(f * TAU), wg = (sx, far) => { const r = far ? C_.falt.slice(0, 4) : C_.falt; const tx = 20 + sx * 13, ty = 15 - a * 12; b.poly([[20, 15], [tx, ty - 3], [tx + sx * 3, ty + 4], [20 + sx * 8, 19 - a * 2], [20 + sx * 5, 25 - a * 3], [20, 20]], (x, y) => { const d = Math.hypot(x - lerp(20, tx, .62), y - lerp(16, ty, .62)); return d < 1.6 ? hex('#120a18') : d < 3 ? hex('#f6cc6a') : pick(r, clamp(.75 - Math.abs(x - 20) / 30 + (Math.floor(d) % 4 ? 0 : -.2), 0, 1), x, y); }); };
+    wg(-1, 1); wg(1, 0); blob(b, 20, 18, 3.5, 7, C_.bein); blob(b, 21, 11, 4, 3.6, C_.bein); eye(b, 20, 10, '#120a18', 1, 2); eye(b, 23, 10, '#120a18', 1, 2); b.line(20, 8, 16, 3, C_.bein[2]); b.line(22, 8, 27, 3, C_.bein[2]); } },
+  dornling: { w: 34, h: 36, n: 6, walk(b, f, st) {
+    const q = st === 'air' ? -2 : Math.sin(f * TAU) * 1.3, y = 24 - q * .6, rx = 10 + q, ry = 9 - q;
+    for (let i = 0; i < 11; i++) { const a = -Math.PI - .25 + i * .36; b.taper(17 + Math.cos(a) * rx * .8, y + Math.sin(a) * ry * .8, 17 + Math.cos(a) * (rx + 6), y + Math.sin(a) * (ry + 6), 1.6, .3, i % 2 ? hex('#9a5b7c') : hex('#f0b8c0')); }
+    blob(b, 17, y, rx, ry, C_.rind, .5); eye(b, 18, y - 3, '#ffe9a0', 3, 3); eye(b, 24, y - 3, '#ffe9a0', 2, 3); b.set(19, y - 2, INK); b.set(25, y - 2, INK); b.line(18, y + 4, 24, y + 3, INK); b.rect(11, 33, 4, 2, C_.rind[2]); b.rect(20, 33, 4, 2, C_.rind[2]); } },
+  spucker: { w: 36, h: 42, n: 6, walk(b, f, st) {
+    const s = Math.sin(f * TAU), hx = 20 + s * 1.5, hy = st === 'atk' ? 15 : 14 + s * .7, o = st === 'atk' ? 5 : 1.5; for (let i = 0; i < 22; i++) { const t = i / 21; b.disc(17 + Math.sin(t * 3) * 4 * (1 - t) + t * (hx - 18), 40 - t * (38 - hy), 2.1 - t * .6, C_.moos[i % 4 === 0 ? 3 : 1]); }
+    for (const q of [-1, 1]) b.poly([[17, 40], [17 + q * 8, 30], [17 + q * 15, 34], [17 + q * 8, 39]], (x, y) => C_.moos[y < 35 ? 3 : 2]);
+    for (let i = 0; i < 7; i++) { const a = -2.9 + i * .62 + s * .04; b.poly([[hx, hy], [hx + Math.cos(a - .3) * 9, hy + Math.sin(a - .3) * 8], [hx + Math.cos(a) * 13, hy + Math.sin(a) * 11], [hx + Math.cos(a + .3) * 9, hy + Math.sin(a + .3) * 8]], (x, y) => C_.lila[Math.hypot(x - hx, y - hy) > 9 ? 4 : i % 2 ? 3 : 2]); }
+    blob(b, hx, hy, 6, 5.5, C_.gold); b.disc(hx + 2, hy, o, INK, o * .9); } },
+  lanzer: { w: 64, h: 44, n: 6, walk(b, f, st) {
+    const s = Math.sin(f * TAU), L = C_.stahl, t = st === 'atk' ? 9 : st === 'pre' ? -5 : 0, x = 28 + (st === 'atk' ? 3 : 0); b.line(x - 2, 33, x - 4 + s * 4, 42, L[1], 3); b.line(x + 3, 33, x + 4 - s * 4, 42, L[2], 3);
+    b.poly([[x - 5, 18], [x + 6, 18], [x + 8, 36], [x - 10 - s, 38]], (X, Y) => pick(ramp('1c2a4c 2c4a7c 4a7cb0 86b4d4'), clamp(.3 + (X - x) / 18 + ((X + 2) % 5 < 1 ? -.3 : 0), 0, 1), X, Y));
+    blob(b, x + 1, 21, 7, 6, L); blob(b, x + 2, 11, 6.5, 6.5, L); b.rect(x + 3, 10, 6, 2, INK); b.set(x + 6, 10, hex('#ffe9a0')); b.taper(x, 5, x - 9, 1 + s, 2, .5, C_.eis[3]); b.line(x + 2, 4, x + 2, 16, L[4]);
+    b.line(x - 10 + t, 25, x + 20 + t, 23, C_.rind[3], 2); b.poly([[x + 19 + t, 20], [x + 31 + t, 23], [x + 19 + t, 26]], (X, Y) => Y < 23 ? L[4] : L[3]); blob(b, x + 7 + t * .6, 25, 2.4, 2.4, L); blob(b, x - 4, 25, 5, 6.5, C_.gold); } },
+  kraeher: { w: 50, h: 38, n: 6, walk(b, f, st) {
+    const a = st === 'atk' ? .9 : Math.sin(f * TAU), F = C_.feder; const wing = (d, r) => { const tx = 22 - 14 * (st === 'atk' ? 1.3 : 1), ty = 18 - a * 15; b.poly([[26 + d, 15], [tx + 6 + d, ty - 2], [tx - 4 + d, ty + 3], [tx - 2 + d, ty + 8], [tx + 5 + d, ty + 9 + a * 3], [18 + d, 22]], (x, y) => pick(r, clamp(.7 - (x + y) % 6 * .1, 0, 1), x, y)); }; wing(4, F.slice(0, 3));
+    b.poly([[12, 20], [1, 23], [3, 27], [14, 24]], F[1]); blob(b, 22, 20, 10, 6, F, .3); wing(0, F); blob(b, 34, 15, 5.5, 5, C_.bein); b.poly([[37, 13], [48, 18], [37, 19]], (x, y) => y < 17 ? C_.bein[3] : C_.bein[1]); eye(b, 34, 13, '#120a18', 3, 3); b.set(35, 14, hex('#ffb850')); b.line(20, 26, 18, 30, C_.bein[1]); b.line(24, 26, 23, 30, C_.bein[1]); } },
+  chorist: { w: 40, h: 50, n: 6, walk(b, f, st) {
+    const s = Math.sin(f * TAU), R = C_.robe, up = st === 'atk' ? -6 : 0; const pts = [[15, 16], [25, 16], [29, 34]]; for (let i = 0; i <= 6; i++) pts.push([29 - i * 3, 42 + (i % 2 ? 5 : 0) + Math.sin(f * TAU + i) * 2]); pts.push([11, 34]);
+    b.poly(pts, (x, y) => pick(R, clamp(.38 + (x - 20) / 26 + ((x + Math.floor(Math.sin(y * .2 + f * TAU) * 1.5)) % 5 < 1 ? -.3 : 0) + (y < 20 ? .2 : 0), 0, 1), x, y)); b.line(20, 18, 20, 40, C_.gold[2]); b.line(21, 18, 21, 38, C_.gold[3]);
+    blob(b, 20, 12, 8, 8.5, R); b.disc(22, 13, 5, hex('#0a0614'), 5.5); eye(b, 20, 12, st === 'atk' ? '#ffffff' : '#ffcf66', 2, 2); eye(b, 24, 12, st === 'atk' ? '#ffffff' : '#ffcf66', 2, 2); b.disc(23, 17, st === 'atk' ? 2 : .6, hex('#ffcf66'));
+    for (let i = 0; i < 40; i++) { const a = i / 40 * TAU; b.set(19 + Math.cos(a) * 10, 5 + Math.sin(a) * 3 + s * .6, C_.gold[Math.sin(a) > 0 ? 4 : 2]); } b.line(14, 22, 8, 26 + up, R[3], 3); b.line(26, 22, 32, 26 + up, R[2], 3); b.disc(33, 25 + up, 1.4, C_.bein[3]); b.disc(7, 25 + up, 1.4, C_.bein[3]); } },
+  glocke: { w: 44, h: 46, n: 6, walk(b, f, st) {
+    const s = Math.sin(f * TAU), G = C_.gold, tl = st === 'atk' ? 0 : s * 2, y0 = st === 'pre' ? -4 : 0; b.line(17, 36, 15 + s * 3, 44, C_.rind[2], 3); b.line(27, 36, 28 - s * 3, 44, C_.rind[3], 3);
+    for (let y = 8; y < 38; y++) { const t = (y - 8) / 30, w = 5 + Math.pow(t, .6) * 8 + Math.pow(t, 7) * 5, cx = 22 + tl * (1 - t); for (let x = -w; x <= w; x++) { const u = (x + w) / (2 * w); let v = .9 - Math.abs(u - .3) * 1.15; if (y === 14 || y === 31 || y === 33) v -= .35; if (y > 18 && y < 27 && (Math.round(x) + 20) % 7 === 0) v -= .2; b.set(cx + x, y + y0, pick(G, clamp(v, 0, 1), cx + x | 0, y)); } }
+    b.disc(22 + tl, 5 + y0, 3.5, G[2]); b.disc(22 + tl, 5 + y0, 1.5, INK); b.rect(18 + tl * .5, 21 + y0, 13, 5, INK); eye(b, 21 + tl * .5, 22 + y0, '#fff4c0', 2, 3); eye(b, 27 + tl * .5, 22 + y0, '#fff4c0', 2, 3); } },
+  kaefer: { w: 46, h: 32, n: 6, walk(b, f, st) {
+    const s = f * TAU; if (st === 'atk') { const a = s * 2; blob(b, 23, 18, 12, 12, C_.eis, .3); for (let i = 0; i < 6; i++) { const q = a + i * TAU / 6; b.taper(23 + Math.cos(q) * 9, 18 + Math.sin(q) * 9, 23 + Math.cos(q) * 14, 18 + Math.sin(q) * 14, 2, .4, C_.lila[3]); } b.line(23, 18, 23 + Math.cos(a) * 9, 18 + Math.sin(a) * 9, C_.eis[1], 2); return; }
+    for (let i = 0; i < 3; i++) { const x = 14 + i * 7, l = Math.sin(s + i * 2.1); b.line(x, 22, x - 2 + l * 2, 27, C_.stahl[2], 2); b.line(x - 2 + l * 2, 27, x + l * 3, 30, C_.stahl[1]); } blob(b, 21, 19, 14, 8.5, C_.eis);
+    for (const [x, h, l, c] of [[11, 9, -.5, C_.lila], [16, 14, -.25, C_.eis], [21, 17, -.05, C_.lila], [26, 12, .2, C_.eis]]) crystal(b, x, 15, h, l, [c[1], c[3], c[4]], 2); blob(b, 35, 21, 5.5, 5, C_.stahl); eye(b, 36, 19, '#9ff0ff', 2, 3); b.line(39, 23, 43, 21, C_.bein[3]); b.line(39, 25, 43, 26, C_.bein[3]); } },
+  qualle: { w: 38, h: 48, n: 6, walk(b, f, st) {
+    const s = Math.sin(f * TAU), w = 12 + s * 1.6, c = st === 'atk' ? C_.eis : C_.lila; for (let i = 0; i < 6; i++) { const x = 10 + i * 3.6; for (let y = 0; y < 22 + (i % 2) * 5; y++) { const X = x + Math.sin(y * .3 - f * TAU + i) * (1 + y * .09); b.set(X, 19 + y, y > 18 ? c[4] : c[i % 2 ? 2 : 3]); } }
+    b.disc(19, 18, w, (u, v, X, Y) => v > .15 ? 0 : pick(c, clamp(.5 - v * .55 - u * .2 + (Math.hypot(u + .3, v + .55) < .25 ? .5 : 0), 0, 1), X, Y), 13 - s); for (let x = -w; x <= w; x++) b.set(19 + x, 20 + (Math.round(x) & 3 ? 0 : 1), c[4]); blob(b, 19, 13, 3.5, 3, C_.gold); eye(b, 15, 15, '#120a18', 2, 3); eye(b, 22, 15, '#120a18', 2, 3); } },
+  schalenlos: { w: 54, h: 48, n: 6, walk(b, f, st) {
+    const s = Math.sin(f * TAU), A = C_.asche, l = st === 'atk' ? 7 : st === 'pre' ? -3 : 2, x = 24; b.line(x - 1, 34, x - 5 + s * 5, 46, A[1], 2); b.line(x + 2, 34, x + 4 - s * 5, 46, A[2], 2);
+    b.poly([[x - 4 + l, 17], [x + 5 + l, 17], [x + 6 + l * .3, 36], [x + 2, 34], [x - 1, 39], [x - 5, 35], [x - 11 - s * 2, 40]], (X, Y) => pick(A, clamp(.35 + (X - x) / 20 + (voro(X, Y, 7, 4)[0] < .9 ? .6 : 0), 0, 1), X, Y));
+    const hx = x + l + 1; blob(b, hx, 11, 7.5, 7.5, A); b.poly([[hx - 7, 8], [hx - 10, 0], [hx - 2, 4]], A[2]); b.poly([[hx + 2, 4], [hx + 5, 0], [hx + 6, 6]], A[1]); b.disc(hx + 2, 12, 4.6, hex('#fff2d0'), 5); eye(b, hx, 11, '#120a18', 2, 3); eye(b, hx + 4, 11, '#120a18', 1, 3); b.line(hx + 3, 16, hx + 5, 20, hex('#ffc860'));
+    const ax = st === 'atk' ? 14 : 7; for (const q of [0, 3]) { b.line(x + l + 2, 20 + q, x + l + ax, 23 + q * (st === 'atk' ? .3 : 1), A[3], 2); b.line(x + l + ax, 23 + q, x + l + ax + 5, 21 + q, hex('#ffe9b0')); } } },
+  splitterauge: { w: 44, h: 44, n: 6, walk(b, f, st) {
+    const a = f * TAU, c = 22; for (let i = 0; i < 10; i++) { const q = i / 10 * TAU + a / 10, r = 14 + (i % 2 ? 5 : 2) + Math.sin(a + i) * 1.2; b.taper(c + Math.cos(q) * 10, c + Math.sin(q) * 10, c + Math.cos(q) * r, c + Math.sin(q) * r, 2.2, .4, C_.gold[i % 2 ? 3 : 2]); } b.disc(c, c, 11.5, C_.gold[4]); b.disc(c, c, 10, hex('#08040c')); const o = st === 'pre' ? 4.5 : 2.5; b.disc(c + 2, c, 5.5, C_.gold[3], o); b.disc(c + 3, c, 1.6, hex('#08040c'), Math.min(o, 3)); } },
+  // ------------------------------------------------------------ Figuren
+  larve: { w: 48, h: 44, n: 6, walk(b, f) {
+    const s = Math.sin(f * TAU); for (let i = 5; i >= 0; i--) { const t = i / 5; blob(b, 12 + (1 - t) * 20, 34 - Math.sin((1 - t) * 1.6) * 16 + s * (1 - t), 9 - t * 3, 8 - t * 2.4, C_.bein); } blob(b, 32, 17 + s, 8, 8, C_.bein); eye(b, 31, 16 + s, '#120a18', 2, 3); eye(b, 37, 16 + s, '#120a18', 2, 3);
+    b.poly([[22, 13 + s], [32, 4 + s], [42, 11 + s], [40, 14 + s], [32, 10 + s], [25, 16 + s]], (x, y) => C_.moos[y < 9 + s ? 3 : 2]); b.line(32, 5 + s, 30, 0 + s, C_.moos[3]); b.line(40, 24, 43, 42, C_.rind[3], 2); b.disc(43, 22, 2.5, C_.gold[3]); } },
+  schnecke: { w: 76, h: 62, n: 6, walk(b, f) {
+    const s = Math.sin(f * TAU), B = C_.bein; b.poly([[6, 60], [14, 50], [56, 50], [66, 40], [70, 46], [68, 60]], (x, y) => pick(B, clamp(1.1 - (y - 40) / 22, 0, 1), x, y)); blob(b, 65, 36 + s, 6.5, 8, B); b.line(63, 30 + s, 60, 19 + s, B[2]); b.line(67, 30 + s, 70, 19 + s, B[3]); b.disc(60, 18 + s, 2, INK); b.disc(70, 18 + s, 2, INK); b.set(61, 17 + s, B[4]); b.set(71, 17 + s, B[4]); b.line(66, 40 + s, 70, 39 + s, B[0]);
+    b.disc(34, 32, 23, (u, v, x, y) => { const r = Math.hypot(u, v), a = Math.atan2(v, u), sp = (r * 3.1 - a / TAU + 4) % 1; return pick(C_.gold, clamp((sp < .16 ? .1 : .75 - sp * .35) - v * .2, 0, 1), x, y); }); b.rect(24, 30, 16, 20, C_.rind[1]); b.rect(26, 32, 12, 17, hex('#f6b04a')); b.rect(26, 32, 12, 4, hex('#fff0b0')); b.line(32, 32, 32, 49, C_.rind[1]); b.line(26, 41, 38, 41, C_.rind[1]); b.line(20, 29, 44, 29, C_.rind[3], 2);
+    b.line(52, 24, 58, 12, C_.rind[2], 2); b.line(58, 12, 64, 12, C_.rind[2]); b.rect(62, 13 + s, 5, 7, hex('#ffe08a')); b.rect(61, 12 + s, 7, 2, C_.rind[2]); } },
+  echo: { w: 30, h: 44, n: 6, walk(b, f) {
+    const s = f * TAU, c = ramp('3f8cc0 84d4e0 c8fff4 ffffff'); for (let y = 0; y < 36; y++) { const t = y / 36, w = 8 * Math.pow(Math.sin(Math.PI * Math.pow(t, 1.7)), .8) + .4, cx = 15 + Math.sin(s + y * .2) * (1 - t) * (1 - t) * 6; for (let x = -Math.round(w); x <= w; x++) b.set(Math.round(cx + x), 5 + y, pick(c, clamp(.25 + t * .5 + (1 - Math.abs(x) / (w + 1)) * .55 - .2, 0, 1), Math.round(cx + x), y)); } eye(b, 14, 27, '#1a2450', 2, 4); eye(b, 19, 27, '#1a2450', 2, 4); } },
+};
+const _art = {};
+function artFrames(id, st = '') {
+  const k = id + '/' + st; if (_art[k]) return _art[k]; const A = ART[id], L = [];
+  for (let i = 0; i < A.n; i++) { const b = new Buf(A.w, A.h + 2); A.walk(b, i / A.n, st); b.outline(INK); L.push(b.canvas()); } return _art[k] = L;
+}
+const _wh = new Map(); const white = c => { let w = _wh.get(c); if (!w) _wh.set(c, w = tinted(c, '#fff8ea')); return w; };
+
+// ------------------------------------------------------------ Requisiten
+// {w,h,draw(b,rnd), lt:[dx,dy,radius,farbe], n: Bilder}
+const PROPS = {
+  rest: { w: 46, h: 60, n: 8, lt: [0, -34, 84, '#8fe8f2'], draw(b, f) { const g = ramp('2b6b9c 3fa6c9 8fe8f2 e6ffff'); b.poly([[6, 60], [12, 50], [34, 50], [41, 60]], (x, y) => pick(ramp('2f2840 544a68 8a7f98 c8bfc8'), clamp(1 - (y - 50) / 9, 0, 1), x, y)); const q = Math.sin(f * TAU) * .8; b.rect(21, 34, 5, 17, g[1]); b.rect(22, 34, 2, 17, g[3]); for (let y = 0; y < 30; y++) { const o = Math.min(8, Math.sqrt(Math.max(0, 64 - Math.pow(Math.max(0, y - 22), 2)))), x = y > 22 ? o : 8 + q * (1 - y / 22); for (const s of [-1, 1]) { b.rect(23 + s * x - 1, 5 + y, 3, 1, g[1]); b.set(23 + s * x - (s > 0 ? 0 : 1), 5 + y, g[3]); } } for (let i = 0; i < 3; i++) { const a = (f + i / 3) % 1; b.set(23 + Math.sin(a * 9 + i) * 12, 46 - a * 44, g[3]); } } },
+  sign: { w: 20, h: 26, n: 1, draw(b) { const r = ramp('2a2638 4c4660 7c7690 b4aebc'); b.poly([[3, 26], [4, 6], [9, 1], [15, 5], [17, 26]], (x, y) => pick(r, clamp(.9 - (x - 3) / 18 - (y > 22 ? .2 : 0), 0, 1), x, y)); for (let i = 0; i < 4; i++) b.line(7, 9 + i * 4, 9 + [5, 3, 5, 2][i], 9 + i * 4, hex('#8fe8f2')); } },
+  lore: { w: 26, h: 34, n: 1, lt: [0, -20, 34, '#f6cc6a'], draw(b) { const r = ramp('241e30 443a50 76687c b8a8a8 f0e4cc'); b.poly([[2, 34], [3, 8], [13, 0], [23, 8], [24, 34]], (x, y) => pick(r, clamp(.85 - (x - 2) / 28 - (voro(x, y, 12, 3)[0] < .9 ? .35 : 0), 0, 1), x, y)); b.disc(13, 13, 5, C_.gold[3]); b.disc(13, 13, 3.6, INK); for (let i = 0; i < 3; i++) b.line(7, 23 + i * 3, 19 - i * 2, 23 + i * 3, C_.gold[2]); } },
+  pilz: { w: 30, h: 26, n: 1, lt: [0, -14, 40, '#58d8c0'], draw(b, f, rn) { for (const [x, h, r] of [[11, 17, 8], [21, 10, 5]]) { b.line(x, 26, x + 1, 26 - h, C_.bein[3], 2); b.disc(x + 1, 27 - h, r, (u, v, X, Y) => v > .1 ? 0 : pick(ramp('1f6e6a 38b09c 8ff0d0 ecfff0'), clamp(.5 - v * .5 - u * .2 + (hash(X >> 1, Y >> 1, 3) > .86 ? .5 : 0), 0, 1), X, Y), r * .8); } } },
+  farn: { w: 40, h: 26, n: 1, draw(b, f, rn) { for (let i = 0; i < 7; i++) { const a = -2.5 + i * .31, l = 15 + rn.f() * 9; for (let k = 0; k < l; k++) { const t = k / l, x = 20 + Math.cos(a) * k, y = 25 + Math.sin(a) * k + t * t * 6; b.set(x, y, C_.moos[2]); if (k % 2) { b.set(x - 1, y + 1, C_.moos[1]); b.set(x + 1, y - 1, C_.moos[3]); } } } } },
+  laterne: { w: 22, h: 48, n: 1, lt: [3, -36, 74, '#ffd070'], draw(b) { b.line(9, 48, 9, 6, C_.stahl[1], 2); b.line(9, 6, 15, 4, C_.stahl[2]); b.rect(6, 45, 7, 3, C_.stahl[2]); b.rect(12, 7, 7, 9, hex('#ffd070')); b.rect(14, 9, 3, 6, hex('#fff6d0')); b.rect(11, 5, 9, 2, C_.stahl[2]); b.rect(11, 16, 9, 1, C_.stahl[2]); } },
+  kerzen: { w: 30, h: 46, n: 4, lt: [0, -38, 78, '#ffb860'], draw(b, f) { const G = C_.gold; b.line(15, 46, 15, 16, G[1], 2); b.rect(10, 44, 11, 2, G[2]); b.line(5, 20, 26, 20, G[2]); for (const [x, y] of [[5, 15], [15, 11], [25, 15]]) { b.rect(x - 1, y, 3, 6, C_.bein[3]); const q = Math.round(Math.sin(f * TAU + x)); b.rect(x, y - 4 + Math.max(0, q), 1, 4, hex('#ffb850')); b.set(x, y - 2, hex('#fff6d0')); } } },
+  statue: { w: 34, h: 62, n: 1, draw(b) { const r = ramp('15112c 2c244c 50427f 8474ac c0b0cc'); b.rect(4, 52, 26, 10, r[2]); b.rect(3, 51, 28, 2, r[4]); b.poly([[11, 18], [22, 18], [27, 52], [7, 52]], (x, y) => pick(r, clamp(.75 - (x - 8) / 26 - (x % 5 === 0 ? .25 : 0), 0, 1), x, y)); blob(b, 17, 12, 6.5, 7, r); b.poly([[11, 9], [8, 0], [15, 5]], r[3]); b.poly([[20, 5], [26, 0], [23, 9]], r[2]); b.disc(18, 13, 3.5, r[0], 4); b.line(17, 24, 17, 50, r[4], 2); } },
+  banner: { w: 26, h: 84, n: 1, top: 1, draw(b) { for (let y = 0; y < 82; y++) for (let x = 3; x < 23; x++) { if (y > 70 && Math.abs(x - 12.5) < (y - 70)) continue; const g = x === 4 || x === 21 || Math.abs(Math.hypot(x - 12.5, y - 30) - 6) < .8; b.set(x, y, g ? C_.gold[2] : pick(ramp('1a1038 2e1c5c 4a3088 6c50ac'), clamp(.6 + Math.sin(x * .7) * .25 - y / 220, 0, 1), x, y)); } b.rect(0, 0, 26, 2, C_.gold[2]); } },
+  kristall: { w: 50, h: 52, n: 1, lt: [0, -20, 64, '#70d8ff'], draw(b, f, rn) { for (let i = 0; i < 6; i++) crystal(b, 13 + i * 5, 52, rn.i(16, 48 - Math.abs(i - 2.5) * 9), (i - 2.5) * .17, [C_.eis[1], C_.eis[2], C_.eis[4]], rn.i(2, 4)); } },
+  kristallr: { w: 44, h: 42, n: 1, lt: [0, -18, 58, '#f078cc'], draw(b, f, rn) { for (let i = 0; i < 5; i++) crystal(b, 11 + i * 5, 42, rn.i(12, 38 - Math.abs(i - 2) * 9), (i - 2) * .2, [C_.lila[1], C_.lila[2], C_.lila[4]], rn.i(2, 3)); } },
+  saeule: { w: 34, h: 86, n: 1, draw(b, f, rn) { const r = ramp('120d18 2c2230 54424a 8f7478 d8bca0'); const top = rn.i(8, 34); for (let y = top; y < 86; y++) for (let x = 8; x < 27; x++) { if (y < top + 9 && hash(x >> 1, y >> 2, 7) * 9 > y - top) continue; b.set(x, y, pick(r, clamp(.85 - (x - 8) / 22 - (x % 4 === 0 ? .25 : 0) - (y % 22 === 0 ? .3 : 0), 0, 1), x, y)); } b.rect(5, 80, 25, 6, r[2]); b.rect(5, 79, 25, 1, r[4]); } },
+  grab: { w: 22, h: 30, n: 1, lt: [0, -8, 30, '#ffc860'], draw(b) { b.line(11, 30, 11, 3, C_.asche[3], 2); b.line(5, 10, 17, 9, C_.asche[3], 2); b.disc(11, 9, 5.5, C_.asche[2]); b.disc(11, 9, 4, INK); b.rect(7, 27, 9, 3, C_.asche[2]); b.rect(8, 24, 2, 3, hex('#ffc860')); } },
+  regal: { w: 62, h: 64, n: 1, draw(b, f, rn) { const r = C_.rind; b.rect(0, 0, 62, 64, r[1]); b.rect(2, 2, 58, 60, r[0]); for (let s = 0; s < 4; s++) { let x = 3; while (x < 57) { const w = rn.i(2, 4), h = rn.i(8, 12); if (rn.f() > .12) { const c = rn.p([C_.robe, C_.gold, C_.stahl, C_.moos, C_.rind]); b.rect(x, 15 + s * 15 - h, w, h, c[2]); b.rect(x, 15 + s * 15 - h, 1, h, c[3]); b.rect(x, 18 + s * 15 - h, w, 1, c[4]); } x += w + 1; } b.rect(1, 15 + s * 15, 60, 2, r[3]); } } },
+  baum: { w: 150, h: 150, n: 1, lt: [0, -80, 90, '#fff0c0'], draw(b, f, rn) { const r = ramp('54464e 948078 dccab0 fffaf0'); const br = (x, y, a, l, w) => { const x1 = x + Math.cos(a) * l, y1 = y + Math.sin(a) * l; b.taper(x, y, x1, y1, w, w * .65, (u, v, X, Y) => pick(r, clamp(.7 - u * .4, 0, 1), X, Y)); if (w > .7) { br(x1, y1, a - rn.r(.25, .7), l * rn.r(.66, .85), w * .62); br(x1, y1, a + rn.r(.25, .7), l * rn.r(.66, .85), w * .62); } else for (let i = 0; i < 5; i++) b.disc(x1 + rn.r(-5, 5), y1 + rn.r(-4, 4), rn.r(.6, 2), hex(rn.p(['#ffe9b0', '#fff6e0', '#ffc860']))); }; br(75, 150, -1.55, 38, 7); } },
+};
+const DECO = { hain: [['pilz', 3], ['farn', 6]], bruecke: [['laterne', 2]], kathedrale: [['kerzen', 4], ['statue', 2]], kavernen: [['kristall', 3], ['kristallr', 2]], finsternis: [['saeule', 3], ['grab', 2]] };
+const _prop = new Map();
+function propCv(type, v = 0) { const k = type + v; let L = _prop.get(k); if (L) return L; const P = PROPS[type]; L = []; for (let i = 0; i < P.n; i++) { const b = new Buf(P.w, P.h); P.draw(b, i / P.n, new Rng(v * 91 + 7)); b.outline(INK); L.push(b.canvas()); } _prop.set(k, L); return L; }

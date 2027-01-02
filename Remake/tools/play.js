@@ -1,0 +1,4 @@
+// node tools/play.js <ablauf.js> <zielordner> [w h dpr touch] - spielt einen Ablauf im Browser
+const { chromium } = require('playwright'), path = require('path');
+(async () => { const [, , f, out, w = 1180, h = 820, d = 1, touch] = process.argv; const b = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] }); const c = await b.newContext({ viewport: { width: +w, height: +h }, deviceScaleFactor: +d, hasTouch: !!touch }); const p = await c.newPage(); let err = 0; p.on('console', m => console.log(m.text())); p.on('pageerror', e => { err++; if (err < 6) console.log('FEHLER', e.stack.split('\n').slice(0, 4).join('\n')); });
+  await p.goto('file://' + path.resolve(__dirname, '../index.html')); await p.waitForTimeout(500); const shot = n => p.screenshot({ path: path.join(out, n + '.png') }); await require(path.resolve(f))(p, shot, (fn, a) => p.evaluate(fn, a)); console.log('Fehler:', err); await b.close(); process.exit(err ? 1 : 0); })();

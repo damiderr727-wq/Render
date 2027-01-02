@@ -11,7 +11,7 @@ const REG = {
     thorn: ramp('1d1626 4a2c4e 9a5b7c f0b8c0'), amb: '#a9c9c8', glow: '#fff0a8', acc: ramp('3a7f92 7fe0d8 e8fff0'),
   },
   bruecke: {
-    name: 'TAUSENDSCHRITT-BRUECKE', style: 'brick',
+    name: 'TAUSENDSCHRITT-BRÜCKE', style: 'brick',
     ramp: ramp('2a2b44 3c3f5c 545a78 747c93 979fa8 bcc0b8 dcd9c4 f5eed6'), deep: hex('#2a2b44'),
     top: ramp('4c6b52 6f9458 a3bd66 dcdc8c fff6c0'), hang: ramp('3c5548 557a50 83a860'),
     thorn: ramp('33304a 6a6480 b0acc0 f4f0f0'), amb: '#ffffff', glow: '#fff6d0', acc: ramp('c98a3c ffd070 fff6d0'),

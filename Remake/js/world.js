@@ -29,7 +29,7 @@ R_('H1', 'hain', 0, 2, 2, 1, 'ERWACHEN')
   .air(3, 3, 61, 11).sol(3, 3, 9, 3).sol(12, 3, 6, 1).sol(18, 12, 7, 2).sol(21, 10, 4, 2).sol(29, 3, 9, 4).pit(34, 14, 4).sol(44, 12, 5, 2).sol(52, 3, 12, 5).sol(60, 3, 4, 7)
   .e('start', 7, 14).e('sign', 12, 14, { t: 'move' }).e('sign', 17, 14, { t: 'jump' }).e('sign', 28, 14, { t: 'atk' }).e('kriecher', 31, 14).e('sign', 40, 14, { t: 'kern' }).e('kriecher', 46, 12).e('kriecher', 56, 14).e('echo', 60, 14, { say: 'echo1' });
 R_('H2', 'hain', 2, 2, 2, 1, 'DIE LICHTUNG')
-  .air(0, 10, 4, 4).air(3, 2, 58, 12).air(60, 10, 4, 4).sol(8, 2, 7, 2).sol(34, 2, 5, 3).air(44, 14, 5, 4).sol(44, 17, 2, 1).sol(51, 11, 6, 3).sol(54, 9, 3, 2)
+  .air(0, 10, 4, 4).air(3, 2, 58, 12).air(60, 10, 4, 4).sol(8, 2, 7, 2).sol(34, 2, 5, 3).air(44, 14, 5, 4).sol(44, 17, 2, 1).sol(51, 11, 6, 3).sol(54, 9, 3, 2).sol(57, 12, 2, 2)
   .e('rest', 17, 14).e('npc', 27, 14, { who: 'larve' }).e('falter', 40, 7).e('falter', 56, 5).e('lore', 36, 14, { t: 'hain1' });
 R_('H3', 'hain', 4, 1, 1, 3, 'HOHLER STAMM')
   .air(4, 3, 24, 47).sol(0, 32, 9, 2).air(0, 28, 5, 4).sol(13, 29, 5, 1).sol(21, 26, 7, 2).sol(13, 23, 4, 1).sol(4, 20, 6, 2)
@@ -46,12 +46,12 @@ R_('H6', 'hain', 2, 1, 2, 1, 'DIE KRONEN')
   .air(2, 2, 60, 15).air(60, 6, 4, 4).th(2, 16, 60, 1).sol(56, 10, 8, 2).sol(47, 9, 4, 1).sol(38, 10, 4, 2).sol(28, 7, 4, 1).sol(19, 9, 4, 2).sol(2, 8, 10, 2)
   .e('falter', 44, 5).e('falter', 34, 4).e('falter', 24, 5).e('seal', 5, 8, { n: 0 }).e('lore', 10, 8, { t: 'kronen' });
 // ------------------------------------------------------------- Bruecke
-R_('B1', 'bruecke', 5, 1, 4, 1, 'TAUSENDSCHRITT-BRUECKE')
+R_('B1', 'bruecke', 5, 1, 4, 1, 'TAUSENDSCHRITT-BRÜCKE')
   .air(0, 0, 128, 18).sol(0, 14, 7, 4).sol(0, 0, 3, 10).sol(7, 14, 121, 2).sol(24, 16, 5, 2).sol(50, 16, 5, 2).sol(76, 16, 5, 2).sol(93, 16, 35, 2).sol(125, 0, 3, 10)
   .air(35, 14, 6, 2).sol(44, 12, 6, 2).air(61, 14, 7, 2).sol(70, 11, 4, 3).sol(74, 12, 3, 2)
   .gate(98, 9, 5).gate(124, 10, 4, true)
   .e('kraeher', 24, 7).e('lanzer', 30, 14).e('kraeher', 50, 6).e('lanzer', 57, 14).e('kraeher', 82, 6).e('lanzer', 88, 14).e('lore', 12, 14, { t: 'br1' })
-  .e('boss', 116, 14, { b: 'waechter', tx: 103, x0: 99, x1: 124, drop: ['abil', 'slam', 111, 14] });
+  .e('boss', 116, 14, { b: 'waechter', tx: 103, x0: 99, x1: 124, drop: ['abil', 'slam', 111, 14] }).e('rest', 95, 14);
 R_('B2', 'bruecke', 9, 1, 1, 1, 'DAS TORHAUS')
   .air(0, 10, 32, 4).air(3, 4, 26, 10).sol(13, 4, 6, 1).e('rest', 8, 14).e('npc', 21, 14, { who: 'schnecke' });
 R_('B3', 'bruecke', 5, 2, 3, 2, 'UNTER DEN PFEILERN')

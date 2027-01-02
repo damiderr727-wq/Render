@@ -30,7 +30,7 @@ const ABIL = {
   wall: { name: 'KLANGSCHRITT', info: 'Gegen Wände drücken, um daran zu haften. Von dort abspringen.', lore: 'Der Stein hat zugehört. Jetzt trägt er dich.' },
   double: { name: 'FLÜGELSCHLAG', info: 'In der Luft noch einmal springen.', lore: 'Der Vogel ist fort. Sein Schlag hängt noch in der Luft.' },
 };
-const SEALS = ['Siegel des Leibes', 'Siegel der Stimme', 'Siegel der Hülle', 'Siegel der Flamme'];
+const SEALS = ['Zeichen des Leibes', 'Zeichen der Stimme', 'Zeichen der Hülle', 'Zeichen der Flamme'];
 
 const newSave = () => ({ v: 1, room: 'H1', x: 7.5, y: 14, abil: {}, kerne: ['puls'], kern: 'puls', waffen: ['klinge'], waffe: 'klinge', siegel: [], an: [], kerben: 3, glut: 0, geld: 0, got: {}, brk: {}, boss: {}, seen: {}, lore: {}, seals: [], t: 0, tode: 0, ende: 0, kauf: {} });
 const G = { mode: 'titel', t: 0, save: newSave(), ents: [], shots: [], coins: [], hit: 0, shake: 0, cam: { x: 0, y: 0 }, fade: 0, say: null, banner: null, room: null, P: null, boss: null, flash: 0, inten: 0 };
@@ -103,7 +103,7 @@ G.dead = {};
 const over = (ax, ay, aw, ah, bx, by, bw, bh) => Math.abs(ax - bx) < (aw + bw) / 2 && ay - ah < by && by - bh < ay;
 function hurtPlayer(d, sx, thorn) {
   const P = G.P; if (P.dead || P.inv > 0 && !thorn || P.slam && !thorn || G.mode !== 'spiel') return false;
-  P.hp -= d; P.inv = 1.15; P.hurt = .3; P.heal = 0; G.hit = .11; G.shake = 7; G.flash = .12; P.slam = false; P.dashT = 0; sfx('aua');
+  P.held = false; P.hp -= d; P.inv = 1.35; P.hurt = .3; P.heal = 0; G.hit = .11; G.shake = 7; G.flash = .12; P.slam = false; P.dashT = 0; sfx('aua');
   FX.burst(P.x, P.y - 14, 22, { c: ['#ffffff', '#ffc46b', '#f2604c', '#8c1a33'], v: 150 }); FX.ring(P.x, P.y - 14, 34, '#ffc46b', .3);
   if (has('dornenkleid')) for (const e of G.ents) if (e.hp > 0 && Math.hypot(e.x - P.x, e.y - P.y) < 60) hurtEnemy(e, 8, Math.sign(e.x - P.x));
   if (P.hp <= 0) { P.dead = .01; P.atk = null; sfx('tod'); G.save.tode++; return true; }
@@ -172,7 +172,7 @@ function stepPlayer(I) {
   }
   // Kern: antippen = Stoss, halten = heilen
   if (I.kernH && !P.slam) { P.kt += DT; if (P.kt > .22 && P.ground && P.hp < maxHp() && P.res >= 33 && Math.abs(P.vx) < 60) { P.heal += DT / (has('ebbe') ? .5 : .9); if (Math.random() > .4) { const a = Math.random() * TAU; FX.add({ x: P.x + Math.cos(a) * 24, y: P.y - 12 + Math.sin(a) * 24, vx: -Math.cos(a) * 70, vy: -Math.sin(a) * 70, l: .32, dr: 1, c: ['#8fe8f2', '#ffffff'] }); } if (P.heal >= 1) { P.heal = .01; P.res -= 33; P.hp++; sfx('heil'); G.flash = .05; FX.ring(P.x, P.y - 12, 40, '#ffc46b', .4); FX.burst(P.x, P.y - 12, 18, { c: ['#fff6d0', '#ffc46b'], g: -60, v: 80 }); } } else P.heal = 0; }
-  else { if (I.kernR && P.kt < .24 && P.kt > 0) fireKern(); P.kt = 0; P.heal = 0; }
+  else { if (I.kernR && P.kt < .24) fireKern(); P.kt = 0; P.heal = 0; }
   // Dornen und sicherer Stand
   if (thornAt(P.x, P.y - 3) || thornAt(P.x - 3, P.y - 8) || thornAt(P.x + 3, P.y - 8) || thornAt(P.x, P.y - 20)) hurtPlayer(1, P.x, true);
   if (P.ground && !P.dead) { const tx = Math.floor(P.x / T), ty = Math.floor((P.y + 2) / T); let ok = G.room.at(tx, ty) === 1 && G.room.at(tx - 1, ty) === 1 && G.room.at(tx + 1, ty) === 1; for (let i = -2; i <= 2; i++) if (G.room.at(tx + i, ty - 1) === 2 || G.room.at(tx + i, ty) === 2) ok = false; if (ok) P.safe = [P.x, P.y]; }
@@ -242,6 +242,7 @@ function drawWorld(g) {
     if (l.wrapY) { y = -((Math.round(wy * l.py) % BH + BH) % BH); for (; y < VH; y += BH) for (let X = x; X < VW; X += BW) g.drawImage(l.cv, X, y); }
     else { y = Math.round(VH - BH + (l.y || 0) + (base - wy - VH) * l.py); for (let X = x; X < VW; X += BW) g.drawImage(l.cv, X, y); if (l.fill && y + BH < VH) { g.fillStyle = l.fill; g.fillRect(0, y + BH, VW, VH); } }
   }
+  if (r.reg === 'kathedrale') { g.fillStyle = 'rgba(14,8,34,.34)'; g.fillRect(0, 0, VW, VH); }
   if (B.rays) drawRays(g, B.rays, wx, t);
   // Requisiten hinter allem
   const lights = [];
